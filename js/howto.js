@@ -1,0 +1,109 @@
+/* Builds the How to Play page from the game data, so the numbers follow data/game-data.js. */
+(function (root) {
+  "use strict";
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pct = (x) => {
+    const p = x * 100;
+    return (p >= 10 || Number.isInteger(p) ? Math.round(p) : p.toFixed(1)) + "%";
+  };
+  const fmtSecs = (s) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : `${s}s`);
+
+  function html(D, L) {
+    const s = D.settings;
+    const [a, b] = D.players;
+    const partner = (p) => D.players.find((x) => x.id !== p.id);
+    const qPct = Math.round(s.questionChance * 100);
+    const step = s.timeRoundTo || 10;
+    const roundTime = (t) => Math.max(step, Math.round(t / step) * step);
+    const minT = roundTime(Math.min(...D.actions.map((x) => x.minSeconds)));
+    const maxT = roundTime(Math.max(...D.actions.map((x) => x.maxSeconds)));
+
+    const cardLine = (p) => {
+      const q = partner(p);
+      const n = L.foreplayCells(D, q.gender).length;
+      return `<li><b style="color:${p.color}">${esc(p.name)}</b> draws cards for <b style="color:${q.color}">${esc(q.name)}</b>'s body (${n} possible cards) and does the action to ${esc(q.name)}.</li>`;
+    };
+
+    const usedLevels = new Set();
+    D.bodyParts.forEach((bp) => Object.values(bp.actions).forEach((lv) => usedLevels.add(String(lv))));
+    const levels = Object.keys(s.moveRanges || {}).sort((x, y) => x - y);
+    const moveRows = levels.map((lv) => {
+      const [lo, hi] = s.moveRanges[lv];
+      return `<tr class="${usedLevels.has(lv) ? "" : "unused"}"><td>${lv}</td><td>${lo === hi ? lo : `${lo}–${hi}`}</td></tr>`;
+    }).join("");
+
+    const posTotal = D.sex.positions.reduce((t, p) => t + p.weight, 0) || 1;
+    const modTotal = D.sex.modifiers.reduce((t, m) => t + m.weight, 0) || 1;
+    const chips = (list, total) => [...list].sort((x, y) => y.weight - x.weight)
+      .map((x) => `<span class="htp-chip">${esc(x.name)} <i>${pct(x.weight / total)}</i></span>`).join("");
+
+    return `
+      <section class="htp-card">
+        <h3>Objective</h3>
+        <p>Race ${esc(a.name)} vs ${esc(b.name)} along a winding track of <b>${s.minTiles}–${s.maxTiles} tiles</b>.
+        The first to reach <b>FINISH</b> wins. You don't need an exact count; passing it counts.</p>
+      </section>
+
+      <section class="htp-card">
+        <h3>The board</h3>
+        <ul>
+          <li>Every game gets a new random board with exactly <b>${s.ladders} ladders</b> and <b>${s.chutes} chutes</b>.</li>
+          <li><span class="blue-t">Ladders</span>: land on a tile with a <span class="blue-t">blue ring</span> and you climb up.</li>
+          <li><span class="red-t">Chutes</span>: land on a tile with a <span class="red-t">red ring</span> and you slide back down.</li>
+          <li>Follow the arrows: the track snakes back and forth from START to FINISH.</li>
+        </ul>
+      </section>
+
+      <section class="htp-card">
+        <h3>Your turn: draw a card</h3>
+        <p>Tap the deck. <b>${100 - qPct}%</b> of draws are foreplay cards and <b>${qPct}%</b> are question cards.
+        The drawer always acts <i>on their partner</i>:</p>
+        <ul>${cardLine(a)}${cardLine(b)}</ul>
+      </section>
+
+      <section class="htp-card">
+        <h3>Timers</h3>
+        <ul>
+          <li>Each foreplay card has a time between <b>${fmtSecs(minT)}</b> and <b>${fmtSecs(maxT)}</b>, always a multiple of ${step} seconds.</li>
+          <li>Tap <b>Ready?</b> for a <b>${s.countdownSeconds}-second countdown</b>, then the timer runs. You can pause it or tap <b>Done early</b>.</li>
+          <li>At zero a chime plays, your piece moves, and it's your partner's turn.</li>
+        </ul>
+      </section>
+
+      <section class="htp-card">
+        <h3>Question cards</h3>
+        <p>No timer: you <b>both</b> answer the question. When you're both done, tap
+        <b>We're both done · move on</b>. The drawer moves <b>${s.questionMove} spaces</b>.</p>
+      </section>
+
+      <section class="htp-card">
+        <h3>How far you move</h3>
+        <p>Every foreplay card has a level. Hotter cards have higher levels and move you further,
+        a random number of spaces within the range below.</p>
+        <table class="htp-table"><thead><tr><th>Level</th><th>Spaces</th></tr></thead><tbody>${moveRows}</tbody></table>
+        ${[...levels].some((lv) => !usedLevels.has(lv)) ? '<p class="muted small">Dimmed levels aren\'t on any card yet.</p>' : ""}
+      </section>
+
+      <section class="htp-card">
+        <h3>Stakes and the finale</h3>
+        <ul>
+          <li>At the start one <b>game stake</b> is rolled from ${D.stakes.length}: what the winner gets and the loser delivers. Tap ★ during the game to see it.</li>
+          <li>When someone wins, tap <b>Roll the finale</b> to pick tonight's position (${D.sex.positions.length} options) and a modifier (${D.sex.modifiers.length} options), weighted by these chances:</li>
+        </ul>
+        <div class="htp-chips">${chips(D.sex.positions, posTotal)}</div>
+        <div class="htp-chips">${chips(D.sex.modifiers, modTotal)}</div>
+      </section>
+
+      <section class="htp-card">
+        <h3>Standings, saving and quick rolls</h3>
+        <ul>
+          <li>Every win counts toward the <b>lifetime standings</b> on the main menu.</li>
+          <li>The game saves after every turn. Use ☰ to pause, and <b>Continue Game</b> to pick it back up.</li>
+          <li><b>Quick Roll</b> on the menu gives a random foreplay card (with its timer) or a random position without playing a game.</li>
+        </ul>
+      </section>`;
+  }
+
+  root.HowTo = { html };
+})(window);
