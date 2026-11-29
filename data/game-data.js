@@ -1,0 +1,567 @@
+// Game data for the board game. Edit freely, or regenerate the
+// spreadsheet-derived parts with: python3 tools/xlsx_to_data.py
+// The part after the '=' must stay valid JSON (no comments inside it).
+window.GAME_DATA = {
+  "players": [
+    {
+      "id": "spencer",
+      "name": "Spencer",
+      "gender": "M",
+      "color": "#1ea7ff"
+    },
+    {
+      "id": "becca",
+      "name": "Becca",
+      "gender": "F",
+      "color": "#ff2a6d"
+    }
+  ],
+  "settings": {
+    "questionChance": 0.1,
+    "questionMove": 2,
+    "minTiles": 25,
+    "maxTiles": 35,
+    "ladders": 2,
+    "chutes": 2,
+    "timeRoundTo": 10,
+    "countdownSeconds": 3
+  },
+  "actions": [
+    {
+      "name": "Massage",
+      "minSeconds": 30,
+      "maxSeconds": 90
+    },
+    {
+      "name": "Massage With Lube",
+      "minSeconds": 30,
+      "maxSeconds": 90
+    },
+    {
+      "name": "Tickle",
+      "minSeconds": 10,
+      "maxSeconds": 30
+    },
+    {
+      "name": "Rub",
+      "minSeconds": 30,
+      "maxSeconds": 90
+    },
+    {
+      "name": "Stroke",
+      "minSeconds": 30,
+      "maxSeconds": 60
+    },
+    {
+      "name": "Stroke With Lube",
+      "minSeconds": 30,
+      "maxSeconds": 60
+    },
+    {
+      "name": "Finger",
+      "minSeconds": 20,
+      "maxSeconds": 60
+    },
+    {
+      "name": "Kiss",
+      "minSeconds": 10,
+      "maxSeconds": 30
+    },
+    {
+      "name": "Suck",
+      "minSeconds": 10,
+      "maxSeconds": 60
+    },
+    {
+      "name": "Lick",
+      "minSeconds": 10,
+      "maxSeconds": 60
+    },
+    {
+      "name": "Bite",
+      "minSeconds": 10,
+      "maxSeconds": 30
+    },
+    {
+      "name": "Slap",
+      "minSeconds": 10,
+      "maxSeconds": 10
+    },
+    {
+      "name": "Pinch",
+      "minSeconds": 10,
+      "maxSeconds": 10
+    },
+    {
+      "name": "Use Vibrator",
+      "minSeconds": 30,
+      "maxSeconds": 90
+    },
+    {
+      "name": "Give Hickey",
+      "minSeconds": 20,
+      "maxSeconds": 60
+    }
+  ],
+  "bodyParts": [
+    {
+      "name": "Ear",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Lick": 2,
+        "Bite": 2
+      }
+    },
+    {
+      "name": "Front neck",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Suck": 3,
+        "Lick": 2
+      }
+    },
+    {
+      "name": "Back neck",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Suck": 3,
+        "Lick": 2
+      }
+    },
+    {
+      "name": "Mouth",
+      "who": "MF",
+      "actions": {
+        "Massage": 2,
+        "Tickle": 2,
+        "Rub": 2,
+        "Finger": 6,
+        "Kiss": 2,
+        "Lick": 4
+      }
+    },
+    {
+      "name": "Right Breast",
+      "who": "MF",
+      "actions": {
+        "Massage": 2,
+        "Massage With Lube": 4,
+        "Tickle": 2,
+        "Rub": 2,
+        "Kiss": 2,
+        "Suck": 6,
+        "Lick": 4,
+        "Bite": 4,
+        "Slap": 4,
+        "Pinch": 4,
+        "Give Hickey": 4
+      }
+    },
+    {
+      "name": "Left Breast",
+      "who": "MF",
+      "actions": {
+        "Massage": 2,
+        "Massage With Lube": 4,
+        "Tickle": 2,
+        "Rub": 2,
+        "Kiss": 2,
+        "Suck": 6,
+        "Lick": 4,
+        "Bite": 4,
+        "Slap": 4,
+        "Pinch": 4,
+        "Give Hickey": 4
+      }
+    },
+    {
+      "name": "Right Nipple",
+      "who": "MF",
+      "actions": {
+        "Massage": 2,
+        "Massage With Lube": 4,
+        "Tickle": 2,
+        "Rub": 2,
+        "Kiss": 2,
+        "Suck": 6,
+        "Lick": 4,
+        "Bite": 4,
+        "Pinch": 4,
+        "Use Vibrator": 6,
+        "Give Hickey": 4
+      }
+    },
+    {
+      "name": "Left Nipple",
+      "who": "MF",
+      "actions": {
+        "Massage": 2,
+        "Massage With Lube": 4,
+        "Tickle": 2,
+        "Rub": 2,
+        "Kiss": 2,
+        "Suck": 6,
+        "Lick": 4,
+        "Bite": 4,
+        "Pinch": 4,
+        "Use Vibrator": 6,
+        "Give Hickey": 4
+      }
+    },
+    {
+      "name": "Stomach",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Lick": 2,
+        "Slap": 2,
+        "Pinch": 2,
+        "Give Hickey": 2
+      }
+    },
+    {
+      "name": "Inner Right Thigh",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Lick": 2,
+        "Bite": 2,
+        "Slap": 2,
+        "Pinch": 2,
+        "Give Hickey": 2
+      }
+    },
+    {
+      "name": "Inner Left Thigh",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Lick": 2,
+        "Bite": 2,
+        "Slap": 2,
+        "Pinch": 2,
+        "Give Hickey": 2
+      }
+    },
+    {
+      "name": "Right Foot",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Massage With Lube": 2,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Suck": 3,
+        "Lick": 2,
+        "Pinch": 2
+      }
+    },
+    {
+      "name": "Left Foot",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Massage With Lube": 2,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
+        "Suck": 3,
+        "Lick": 2,
+        "Pinch": 2
+      }
+    },
+    {
+      "name": "Left Butt Cheek",
+      "who": "MF",
+      "actions": {
+        "Massage": 2,
+        "Massage With Lube": 4,
+        "Tickle": 2,
+        "Rub": 2,
+        "Kiss": 2,
+        "Lick": 4,
+        "Slap": 4,
+        "Pinch": 4,
+        "Use Vibrator": 6,
+        "Give Hickey": 4
+      }
+    },
+    {
+      "name": "Right Butt Cheek",
+      "who": "MF",
+      "actions": {
+        "Massage": 2,
+        "Massage With Lube": 4,
+        "Tickle": 2,
+        "Rub": 2,
+        "Kiss": 2,
+        "Lick": 4,
+        "Slap": 4,
+        "Pinch": 4,
+        "Use Vibrator": 6,
+        "Give Hickey": 4
+      }
+    },
+    {
+      "name": "Clit",
+      "who": "F",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Finger": 9,
+        "Kiss": 3,
+        "Suck": 9,
+        "Lick": 6,
+        "Use Vibrator": 9
+      }
+    },
+    {
+      "name": "Outer Labia",
+      "who": "F",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Finger": 9,
+        "Kiss": 3,
+        "Suck": 9,
+        "Lick": 6,
+        "Bite": 6,
+        "Pinch": 6,
+        "Use Vibrator": 9
+      }
+    },
+    {
+      "name": "Vagina",
+      "who": "F",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Finger": 9,
+        "Kiss": 3,
+        "Lick": 6,
+        "Use Vibrator": 9
+      }
+    },
+    {
+      "name": "Asshole",
+      "who": "MF",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Finger": 9,
+        "Kiss": 3,
+        "Lick": 6,
+        "Use Vibrator": 9
+      }
+    },
+    {
+      "name": "Left Ball",
+      "who": "M",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Stroke With Lube": 6,
+        "Kiss": 3,
+        "Suck": 9,
+        "Lick": 6,
+        "Bite": 6,
+        "Pinch": 6,
+        "Use Vibrator": 9
+      }
+    },
+    {
+      "name": "Right Ball",
+      "who": "M",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Stroke With Lube": 6,
+        "Kiss": 3,
+        "Suck": 9,
+        "Lick": 6,
+        "Bite": 6,
+        "Pinch": 6,
+        "Use Vibrator": 9
+      }
+    },
+    {
+      "name": "Penis Shaft",
+      "who": "M",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Stroke With Lube": 6,
+        "Kiss": 3,
+        "Suck": 9,
+        "Lick": 6,
+        "Bite": 6,
+        "Pinch": 6,
+        "Use Vibrator": 9,
+        "Give Hickey": 6
+      }
+    },
+    {
+      "name": "Penis Tip",
+      "who": "M",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Stroke With Lube": 6,
+        "Kiss": 3,
+        "Suck": 9,
+        "Lick": 6,
+        "Bite": 6,
+        "Pinch": 6,
+        "Use Vibrator": 9
+      }
+    }
+  ],
+  "questions": [
+    "What place outside of the house would you want to have sex the most?",
+    "What sex position does it the most for you right now?",
+    "What non-sex thing turns you on the most right now?",
+    "What non-sex related thing that your partner does turns you on the most?",
+    "What is a small tweak you would make to improve current sex life?",
+    "Which outfit of your partners turns you on the most?",
+    "Whats your favorite sexual memory that you have with your partner?",
+    "What is your least favorite sex position?",
+    "What is an attainable sexual fantasy that you have?",
+    "Do you have anywhere on your body that you think is more sensitive than the average person?",
+    "When do you typically feel the horniest in a random day or week?",
+    "Whats the most outlandish sexual fantasy that interests you, if even just a little bit?",
+    "Are there any toys or objects that you have never tried that you would like to?",
+    "When do you typically feel the most attractive?",
+    "What is a small thing your partner does that really does it for you?"
+  ],
+  "sex": {
+    "positions": [
+      {
+        "name": "Missionary",
+        "weight": 0.15
+      },
+      {
+        "name": "Oral",
+        "weight": 0.06
+      },
+      {
+        "name": "Cowgirl",
+        "weight": 0.15
+      },
+      {
+        "name": "Reverse Cowgirl",
+        "weight": 0.12
+      },
+      {
+        "name": "Doggy",
+        "weight": 0.15
+      },
+      {
+        "name": "Sideways",
+        "weight": 0.12
+      },
+      {
+        "name": "Standing Up",
+        "weight": 0.05
+      },
+      {
+        "name": "Anal",
+        "weight": 0.01
+      },
+      {
+        "name": "Handjobs",
+        "weight": 0.08
+      },
+      {
+        "name": "Prone",
+        "weight": 0.11
+      }
+    ],
+    "modifiers": [
+      {
+        "name": "No Modifiers",
+        "weight": 0.5
+      },
+      {
+        "name": "Rougher",
+        "weight": 0.05
+      },
+      {
+        "name": "Slower/Softer",
+        "weight": 0.1
+      },
+      {
+        "name": "Handcuffs On",
+        "weight": 0.1
+      },
+      {
+        "name": "Blindfold On",
+        "weight": 0.1
+      },
+      {
+        "name": "Handcuffs + Blindfolds on",
+        "weight": 0.1
+      },
+      {
+        "name": "Music On",
+        "weight": 0.05
+      }
+    ]
+  },
+  "stakes": [
+    "Loser gives the winner a 10-minute massage, anywhere the winner chooses.",
+    "Loser undresses the winner, slowly.",
+    "Winner gets one 'yes': the loser agrees to one (reasonable) request tonight.",
+    "Loser makes the winner breakfast in bed tomorrow.",
+    "Winner picks the music and the lighting for tonight.",
+    "Loser wears an outfit of the winner's choice on the next date night.",
+    "Loser is the winner's personal servant for 30 minutes.",
+    "Winner plans the next date night, loser pays.",
+    "Loser sends the winner a flirty text every day this week.",
+    "Winner gets a back scratch every night this week."
+  ]
+};
