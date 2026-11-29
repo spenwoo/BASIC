@@ -61,6 +61,12 @@ for (let i = 0; i < 5000; i++) {
 // Unlisted levels fall back to the closest listed level below.
 assert(L.moveForLevel({ settings: { moveRanges: { 1: [1, 2], 4: [3, 5] } } }, 3) <= 2);
 
+// Stakes: exactly the configured list, each equally likely.
+const stakeCounts = {};
+for (let i = 0; i < 90000; i++) { const st = L.rollStake(D); stakeCounts[st] = (stakeCounts[st] || 0) + 1; }
+assert.strictEqual(Object.keys(stakeCounts).length, D.stakes.length);
+for (const st of D.stakes) assert(Math.abs(stakeCounts[st] / 90000 - 1 / D.stakes.length) < 0.01, "stake odds " + st);
+
 const qRate = tally.question / 20000;
 assert(qRate > 0.08 && qRate < 0.12, `question rate ${qRate}`);
 

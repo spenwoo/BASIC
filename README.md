@@ -29,6 +29,11 @@ service worker caches everything, so it keeps working with no connection, and
 you can "Add to Home Screen". `http://localhost` also counts as secure for testing
 on the computer itself. Saves, standings and settings are per browser/device.
 
+**Updates:** the app checks for a newer version each time it opens while online.
+When you change any file, bump `CACHE` in `sw.js` (for example `bsic-v4` → `bsic-v5`)
+so installed phones replace their offline copy; the new version appears on the
+next open (or reloads itself if you're on the main menu).
+
 ### Hosting on GitHub Pages
 
 Everything uses relative paths, so the repo works as-is from a Pages project
@@ -73,6 +78,16 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
     otherwise it is shown disabled with the reason. Desktop browsers show it disabled. Separately, the
     screen is always kept awake while a card timer runs, where supported.
   - **Drinking Mode** (coming soon): the toggle is saved but doesn't change the game yet.
+  - **Test sound** plays the timer-end chime and shows whether audio is ready.
+
+### Sound on phones
+
+All sounds are generated with Web Audio. Mobile browsers only start audio from a tap, so the app
+unlocks audio on the first tap (and again after the phone locks or the app is switched away, since
+iOS suspends audio then). On iPhone, Web Audio is normally silenced by the **ring/silent switch**; the
+app declares its audio as media playback (Safari 17+ Audio Session API, or a silent looping audio
+element on older iOS) so sounds play with the switch on silent. The **volume buttons** still apply:
+media volume must be up. If you hear nothing, open Settings → Test sound.
 
 ## Editing the game data
 
@@ -88,7 +103,7 @@ Reload the page after editing.
 | `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
 | `questions` | List of question strings. |
 | `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
-| `stakes` | List of stake strings; one is rolled at the start of each game. |
+| `stakes` | List of stake strings; one is rolled at the start of each game, each with equal chance. |
 
 ### Spaces moved per level
 
@@ -138,5 +153,5 @@ question rate, position weights) and prints the average move per level.
 - **Questions:** level 1, flat 2 spaces, no timer.
 - **Positions:** cell chance = row `Chance` (column J) × column `Chance` (row 13), exactly what the
   sheet's formulas compute. "No Modifiers" is shown as "No modifiers".
-- **Game Stakes:** the workbook has no Game Stakes tab, so `stakes` holds a starter list. Edit it freely.
+- **Game Stakes:** the workbook has no Game Stakes tab, so `stakes` holds the list chosen by Spencer (also the converter's defaults). Edit it freely.
 - Recently drawn cards (last 30) are avoided so repeats are rare.
