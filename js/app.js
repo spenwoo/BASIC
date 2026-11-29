@@ -216,6 +216,11 @@
     show("game");
     renderBoard();
     renderTurn();
+    busy = false;
+    if (game.pending) {
+      busy = true;
+      openCard(game.pending, { quick: false, drawer: current() });
+    }
   }
 
   function current() { return playerById(game.order[game.turn]); }
@@ -473,8 +478,10 @@
     if (busy || !game || game.winner) return;
     busy = true;
     const p = current();
-    const card = L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode") });
+    const card = L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id] });
     game.recent = [...game.recent, L.cardKey(card)].slice(-30);
+    game.pending = card;
+    saveGame();
     Sound.draw();
     openCard(card, { quick: false, drawer: p });
   });
@@ -504,6 +511,7 @@
       <p class="card-who"><b style="color:${giver.color}">${esc(giver.name)}</b>, on <b style="color:${receiver.color}">${esc(receiver.name)}</b></p>
       <p class="card-action">${esc(card.action)}</p>
       <p class="card-part">${esc(possessive(receiver.name))} ${esc(card.part)}</p>
+      ${card.modifier ? `<p class="card-modifier"><span>Add-on</span>${esc(card.modifier)}</p>` : ""}
       <div class="card-meta">
         <span class="chip time">${formatTime(card.seconds)}</span>
         ${card.move ? `<span class="chip move">+${card.move} space${card.move === 1 ? "" : "s"}</span>` : ""}
@@ -577,7 +585,8 @@
     ts.hidden = false;
     const giver = partnerOf(receiver);
     ts.style.setProperty("--c", giver.color);
-    $("timer-label").innerHTML = `<b>${esc(giver.name)}</b>: ${esc(card.action)} · ${esc(possessive(receiver.name))} ${esc(card.part)}`;
+    $("timer-label").innerHTML = `<b>${esc(giver.name)}</b>: ${esc(card.action)} · ${esc(possessive(receiver.name))} ${esc(card.part)}` +
+      (card.modifier ? `<span class="timer-modifier">${esc(card.modifier)}</span>` : "");
     const ring = $("ring-fg");
     const num = $("ring-num");
     const CIRC = 2 * Math.PI * 88;
@@ -635,6 +644,7 @@
   async function finishCard(card, opts) {
     closeCard();
     if (opts.quick) return;
+    delete game.pending;
     if (card.move) await movePlayer(current(), card.move);
     else endTurn();
   }

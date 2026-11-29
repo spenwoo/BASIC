@@ -16,6 +16,12 @@
     const drinking = !!(opts && opts.drinking);
     const odds = L.drawOdds(D, drinking);
     const p100 = (x) => Math.round(x * 100);
+    const addOns = [];
+    for (const m of D.cardModifiers || []) {
+      const r = m.maxTile == null ? `${m.minTile}+` : `${m.minTile}–${m.maxTile}`;
+      const group = addOns.find(([k]) => k === r);
+      if (group) group[1].push(m.text); else addOns.push([r, [m.text]]);
+    }
     const [a, b] = D.players;
     const partner = (p) => D.players.find((x) => x.id !== p.id);
     const step = s.timeRoundTo || 10;
@@ -81,7 +87,15 @@
         <p>No timer: you <b>both</b> answer the question. When you're both done, tap
         <b>We're both done · move on</b>. The drawer moves <b>${s.questionMove} spaces</b>.</p>
       </section>
-
+${addOns.length ? `
+      <section class="htp-card">
+        <h3>Add-ons</h3>
+        <p>Further along the track, a foreplay card can come with an <span class="addon-t">add-on</span>, shown on the card.
+        It depends on the tile you draw from: each add-on listed for that tile has a <b>${p100(s.cardModifierChance ?? 0.2)}%</b> chance,
+        never more than one per card, and only with actions it fits.</p>
+        <ul>${addOns.map(([r, list]) => `<li><b>Tiles ${r}</b>: ${list.map(esc).join(" · ")}</li>`).join("")}</ul>
+      </section>
+` : ""}
 ${drinking ? `
       <section class="htp-card drink">
         <h3>Drinking cards</h3>

@@ -288,6 +288,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card-action { margin: 4px 0 0; font-size: clamp(2rem, 9vw, 2.6rem); line-height: 1; font-weight: 900; color: #fff; text-shadow: 0 0 14px var(--c); }
 .card-part { margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--c); }
 .card-question { margin: 6px 0; font-size: 1.3rem; font-weight: 700; line-height: 1.3; }
+.card-modifier {
+  margin: 2px 0 0; padding: 8px 12px 9px;
+  display: flex; flex-direction: column; gap: 3px;
+  font-size: 1.02rem; font-weight: 800; line-height: 1.25; color: #fff;
+  border: 2px solid #7dffb2; border-radius: 14px;
+  background: rgba(125, 255, 178, 0.08);
+  box-shadow: 0 0 16px -4px #7dffb2, inset 0 0 14px -8px #7dffb2;
+  text-shadow: 0 0 8px rgba(125, 255, 178, 0.55);
+}
+.card-modifier span { font-size: 0.66rem; letter-spacing: 0.2em; text-transform: uppercase; color: #7dffb2; }
+.timer-modifier { display: block; margin-top: 6px; font-weight: 800; color: #7dffb2; text-shadow: 0 0 8px rgba(125, 255, 178, 0.55); }
 .card-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
 .chip { padding: 8px 14px; border-radius: 999px; font-weight: 900; font-size: 1.1rem; border: 2px solid; }
 .chip.time { color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 12px -3px var(--cyan); }
@@ -393,6 +404,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .htp-card.drink { border-color: rgba(255, 176, 32, 0.55); box-shadow: 0 0 18px -8px #ffb020; }
 .htp-card.drink h3 { color: #ffcf6e; text-shadow: 0 0 8px rgba(255, 176, 32, 0.7); }
 .drink-t { color: #ffcf6e; font-weight: 700; }
+.addon-t { color: #7dffb2; font-weight: 700; }
 .htp-card p { margin: 0 0 6px; }
 .htp-card ul { margin: 0; padding-left: 1.1em; }
 .htp-card li { margin: 4px 0; }
