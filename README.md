@@ -12,16 +12,33 @@ generated in the browser (Web Audio), and saves/standings live in the browser's
 
 **Easiest:** open `index.html` in a browser (double-click it). Everything works from `file://`.
 
-**On a phone / as an installable app:** serve the folder on your local network and open it on the phone:
+**Quick test on a phone:** serve the folder on your local network and open it on the phone:
 
 ```bash
 python3 -m http.server 8000          # from the repo root
 # then open http://<your-computer-ip>:8000 on the phone
 ```
 
-When served over http(s) the app registers a service worker, so after one visit
-it keeps working with no connection, and you can "Add to Home Screen". Saves
-and standings are per browser/device.
+This plays fine, but a plain `http://` address on your network is not a
+*secure context*, so the browser won't run the offline service worker or
+allow **Keep screen awake** there.
+
+**Installable, offline app (recommended for phones):** host the folder over
+**https**, for example with GitHub Pages (see below). After the first visit the
+service worker caches everything, so it keeps working with no connection, and
+you can "Add to Home Screen". `http://localhost` also counts as secure for testing
+on the computer itself. Saves, standings and settings are per browser/device.
+
+### Hosting on GitHub Pages
+
+Everything uses relative paths, so the repo works as-is from a Pages project
+URL such as `https://<user>.github.io/BASIC/`. In the repo's **Settings → Pages**,
+choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
+
+- Pages on a **private** repo needs a paid GitHub plan (Pro/Team). On the Free plan the repo must be public.
+- Even from a private repo, the published site itself is **publicly reachable** by anyone with the URL
+  (only GitHub Enterprise Cloud can restrict Pages to signed-in members). The page asks search engines
+  not to index it (`noindex`), but treat the URL as unlisted, not secret.
 
 ## How a game works
 
@@ -37,8 +54,23 @@ and standings are per browser/device.
     move on** at the bottom. The drawer moves 2 spaces.
 - Ladders move you up, chutes send you back. First to the FINISH tile wins (you don't need an exact roll).
 - At the end the winner's stake is shown and **Roll the finale** picks tonight's position + modifier.
-- The ☰ button saves and returns to the menu; **Continue Game** resumes it.
+- The ☰ button saves and opens the pause menu (Resume, How to Play, Settings, Save & exit);
+  **Continue Game** on the main menu resumes a saved game.
 - **Quick Roll** on the menu gives a random foreplay card (with optional timer) or a random position without playing a game.
+
+## How to Play and Settings
+
+- **How to Play** (main menu, or ☰ in a game) explains the rules. Its numbers (tile range, ladders/chutes,
+  card odds, timer range, move ranges, stakes and position chances) are read from `data/game-data.js`,
+  so it stays accurate when the data changes.
+- **Settings** (gear icon, top-right of the menu, or ☰ → Settings in a game), saved in `localStorage`:
+  - **Sound** on/off.
+  - **Keep screen awake** (phones/tablets only) uses the Screen Wake Lock API and re-acquires the lock
+    whenever you come back to the app (the browser drops it when the tab is hidden). It needs a
+    **secure context** (https or localhost) and a supporting browser (iOS 16.4+, recent Chrome/Firefox on Android);
+    otherwise it is shown disabled with the reason. Desktop browsers show it disabled. Separately, the
+    screen is always kept awake while a card timer runs, where supported.
+  - **Drinking Mode** (coming soon): the toggle is saved but doesn't change the game yet.
 
 ## Editing the game data
 

@@ -166,8 +166,61 @@
   $("btn-pause").addEventListener("click", () => {
     if (busy) return;
     saveGame();
-    show("menu");
+    modal(`
+      <p class="kicker">Paused</p>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="m-resume">Resume</button>
+        <button class="btn btn-blue" id="m-howto">How to Play</button>
+        <button class="btn btn-blue" id="m-settings">Settings</button>
+        <button class="btn btn-ghost" id="m-exit">Save &amp; exit to menu</button>
+      </div>`);
+    $("m-resume").onclick = closeModal;
+    $("m-howto").onclick = () => { closeModal(); openHowTo("game"); };
+    $("m-settings").onclick = () => openSettings(() => $("btn-pause").click());
+    $("m-exit").onclick = () => { closeModal(); show("menu"); };
   });
+
+  /* ---------- how to play ---------- */
+
+  let howtoReturn = "menu";
+  function openHowTo(from) {
+    howtoReturn = from;
+    $("howto-body").innerHTML = HowTo.html(D, L);
+    show("howto");
+    $("howto-body").scrollTop = 0;
+  }
+  $("btn-howto").addEventListener("click", () => openHowTo("menu"));
+  $("btn-howto-back").addEventListener("click", () => show(howtoReturn));
+
+  /* ---------- settings ---------- */
+
+  function toggleRow(id, label, on, opts) {
+    opts = opts || {};
+    return `<label class="setting ${opts.disabled ? "disabled" : ""}" for="${id}">
+      <span class="setting-text">
+        <span class="setting-label">${label}${opts.badge ? ` <span class="badge">${opts.badge}</span>` : ""}</span>
+        ${opts.note ? `<span class="setting-note">${opts.note}</span>` : ""}
+      </span>
+      <input type="checkbox" class="switch" id="${id}" ${on ? "checked" : ""} ${opts.disabled ? "disabled" : ""}>
+    </label>`;
+  }
+
+  function openSettings(onBack) {
+    const wl = Settings.wakeLockStatus();
+    modal(`
+      <p class="kicker">Settings</p>
+      <div class="settings-list">
+        ${toggleRow("set-sound", "Sound", !Sound.isMuted())}
+        ${toggleRow("set-awake", "Keep screen awake", wl.available && Settings.get("keepAwake"), { disabled: !wl.available, note: esc(wl.note) })}
+        ${toggleRow("set-drink", "Drinking Mode", Settings.get("drinkingMode"), { badge: "Coming soon", note: "Saved for later. It doesn't change the game yet." })}
+      </div>
+      <div class="modal-buttons"><button class="btn btn-primary" id="m-done">${onBack ? "Back" : "Done"}</button></div>`);
+    $("set-sound").onchange = (e) => { if (e.target.checked === Sound.isMuted()) Sound.toggleMute(); renderMenu(); };
+    $("set-awake").onchange = (e) => Settings.set("keepAwake", e.target.checked);
+    $("set-drink").onchange = (e) => Settings.set("drinkingMode", e.target.checked);
+    $("m-done").onclick = () => { closeModal(); if (onBack) onBack(); };
+  }
+  $("btn-settings").addEventListener("click", () => openSettings(null));
 
   /* ---------- board rendering ---------- */
 
@@ -399,11 +452,8 @@
 
   /* ---------- countdown + timer ---------- */
 
-  let wakeLock = null;
-  async function holdWakeLock() {
-    try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) { wakeLock = null; }
-  }
-  function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+  const holdWakeLock = () => Settings.holdForTimer(true);
+  const releaseWakeLock = () => Settings.holdForTimer(false);
 
   async function runTimer(card, opts) {
     const receiver = playerById(card.receiverId);

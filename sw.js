@@ -1,8 +1,8 @@
 /* Caches the app shell so it keeps working with no connection after the first visit. */
-const CACHE = "bsic-v2";
+const CACHE = "bsic-v3";
 const FILES = [
   "./", "index.html", "css/style.css", "data/game-data.js",
-  "js/logic.js", "js/audio.js", "js/app.js",
+  "js/logic.js", "js/audio.js", "js/settings.js", "js/howto.js", "js/app.js",
   "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
 ];
 
