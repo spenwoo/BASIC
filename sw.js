@@ -1,5 +1,5 @@
 /* Caches the app shell so it keeps working with no connection after the first visit. */
-const CACHE = "cal-v1";
+const CACHE = "bsic-v2";
 const FILES = [
   "./", "index.html", "css/style.css", "data/game-data.js",
   "js/logic.js", "js/audio.js", "js/app.js",

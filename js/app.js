@@ -3,8 +3,8 @@
 
   const D = window.GAME_DATA;
   const L = window.Logic;
-  const SAVE_KEY = "cal.save";
-  const RECORDS_KEY = "cal.records";
+  const SAVE_KEY = "bsic.save";
+  const RECORDS_KEY = "bsic.records";
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -107,9 +107,7 @@
 
   $("btn-quick-foreplay").addEventListener("click", () => {
     const c = L.quickForeplay(D);
-    const receiver = playerById(c.receiverId);
-    const card = { ...c, move: null };
-    openCard(card, receiver, { quick: true });
+    openCard({ ...c, move: null }, { quick: true });
   });
   $("btn-quick-sex").addEventListener("click", quickSex);
 
@@ -132,7 +130,7 @@
     const order = [firstId, ...players.filter((p) => p.id !== firstId).map((p) => p.id)];
     game = {
       v: 1,
-      board: L.generateBoard(D.settings, 6),
+      board: L.generateBoard(D.settings, 5),
       positions: Object.fromEntries(players.map((p) => [p.id, 1])),
       order,
       turn: 0,
@@ -175,24 +173,34 @@
 
   function renderBoard() {
     const b = game.board;
-    const rows = Math.ceil(b.tiles / b.cols);
+    const size = L.boardSize(b);
     const svg = $("board");
-    svg.setAttribute("viewBox", `-6 -6 ${b.cols * 100 + 12} ${rows * 100 + 12}`);
+    svg.setAttribute("viewBox", `0 0 ${size.width} ${size.height}`);
     const ladderTiles = new Set(b.jumps.filter((j) => j.kind === "ladder").map((j) => j.from));
     const chuteTiles = new Set(b.jumps.filter((j) => j.kind === "chute").map((j) => j.from));
+    const track = L.trackPath(b);
+
+    let arrows = "";
+    for (let t = 1; t < b.tiles; t++) {
+      const p = L.tileCenter(b, t), q = L.tileCenter(b, t + 1);
+      if (p.row !== q.row) continue;
+      const dir = q.x > p.x ? 1 : -1;
+      const mx = (p.x + q.x) / 2;
+      arrows += `<path class="arrow" d="M${mx - 6 * dir},${p.y - 8} L${mx + 6 * dir},${p.y} L${mx - 6 * dir},${p.y + 8}"></path>`;
+    }
 
     let tiles = "";
     for (let t = 1; t <= b.tiles; t++) {
       const { x, y } = L.tileCenter(b, t);
       const cls = ["tile", t % 2 ? "odd" : "even"];
+      const end = t === 1 || t === b.tiles;
       if (t === 1) cls.push("start");
       if (t === b.tiles) cls.push("finish");
       if (ladderTiles.has(t)) cls.push("ladder-foot");
       if (chuteTiles.has(t)) cls.push("chute-top");
-      let label = `<text class="tile-num" x="${x - 38}" y="${y - 26}">${t}</text>`;
-      if (t === 1) label += `<text class="tile-word" x="${x}" y="${y + 12}">START</text>`;
-      if (t === b.tiles) label += `<text class="tile-word finish-word" x="${x}" y="${y + 12}">FINISH</text>`;
-      tiles += `<g class="${cls.join(" ")}"><rect x="${x - 46}" y="${y - 46}" width="92" height="92" rx="16"></rect>${label}</g>`;
+      const label = t === 1 ? "START" : t === b.tiles ? "FINISH" : t;
+      tiles += `<g class="${cls.join(" ")}"><circle cx="${x}" cy="${y}" r="${end ? 40 : 31}"></circle>
+        <text class="${end ? "tile-word" : "tile-num"}" x="${x}" y="${y + (end ? 6 : 8)}">${label}</text></g>`;
     }
 
     let jumps = "";
@@ -208,39 +216,52 @@
           <feGaussianBlur stdDeviation="4" result="b"></feGaussianBlur>
           <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
         </filter>
+        <linearGradient id="track-grad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#1ea7ff"></stop><stop offset="1" stop-color="#ff2a6d"></stop>
+        </linearGradient>
       </defs>
+      <path class="track-bed" d="${track}"></path>
+      <path class="track-line" d="${track}"></path>
+      <g class="arrows">${arrows}</g>
       <g class="tiles">${tiles}</g>
       <g class="jumps" filter="url(#glow)">${jumps}</g>
       <g class="pieces">${players.map((p) =>
         `<g class="piece" id="piece-${p.id}" style="--c:${p.color}">
-           <circle r="24" fill="${p.color}"></circle>
-           <text y="8">${esc(p.name[0])}</text>
+           <circle r="20" fill="${p.color}"></circle>
+           <text y="7">${esc(p.name[0])}</text>
          </g>`).join("")}</g>`;
     placePieces(false);
   }
 
-  function ladderSVG(a, z) {
+  /** Shorten a jump so it starts and ends at the tile edges, leaving the numbers visible. */
+  function trim(a, z, by) {
     const dx = z.x - a.x, dy = z.y - a.y;
     const len = Math.hypot(dx, dy);
     const ux = dx / len, uy = dy / len;
-    const px = -uy * 15, py = ux * 15;
+    return [{ x: a.x + ux * by, y: a.y + uy * by }, { x: z.x - ux * by, y: z.y - uy * by }, ux, uy, len - 2 * by];
+  }
+
+  function ladderSVG(from, to) {
+    const [a, z, ux, uy, len] = trim(from, to, 24);
+    const px = -uy * 12, py = ux * 12;
     let s = `<g class="ladder">
       <line x1="${a.x + px}" y1="${a.y + py}" x2="${z.x + px}" y2="${z.y + py}"></line>
       <line x1="${a.x - px}" y1="${a.y - py}" x2="${z.x - px}" y2="${z.y - py}"></line>`;
-    for (let d = 22; d < len - 10; d += 26) {
+    for (let d = 12; d < len - 6; d += 20) {
       const cx = a.x + ux * d, cy = a.y + uy * d;
       s += `<line class="rung" x1="${cx + px}" y1="${cy + py}" x2="${cx - px}" y2="${cy - py}"></line>`;
     }
     return s + "</g>";
   }
 
-  function chuteSVG(a, z) {
+  function chuteSVG(from, to) {
+    const [a, z] = trim(from, to, 26);
     const dx = z.x - a.x, dy = z.y - a.y;
     const len = Math.hypot(dx, dy);
-    const px = (-dy / len) * 55, py = (dx / len) * 55;
+    const px = (-dy / len) * 22, py = (dx / len) * 22;
     const d = `M${a.x},${a.y} C${a.x + dx * 0.33 + px},${a.y + dy * 0.33 + py} ${a.x + dx * 0.66 - px},${a.y + dy * 0.66 - py} ${z.x},${z.y}`;
     return `<g class="chute"><path class="chute-outer" d="${d}"></path><path class="chute-inner" d="${d}"></path>
-      <circle cx="${z.x}" cy="${z.y}" r="9"></circle></g>`;
+      <circle cx="${z.x}" cy="${z.y}" r="8"></circle></g>`;
   }
 
   function piecePoint(id, tile) {
@@ -248,10 +269,10 @@
     const sharing = players.filter((p) => game.positions[p.id] === tile);
     if (sharing.length > 1) {
       const i = sharing.findIndex((p) => p.id === id);
-      c.x += i === 0 ? -18 : 18;
-      c.y += 14;
-    } else {
+      c.x += i === 0 ? -14 : 14;
       c.y += 10;
+    } else {
+      c.y += 6;
     }
     return c;
   }
@@ -303,21 +324,23 @@
     const card = L.drawCard(D, p, game.recent);
     game.recent = [...game.recent, L.cardKey(card)].slice(-30);
     Sound.draw();
-    openCard(card, p, { quick: false });
+    openCard(card, { quick: false, drawer: p });
   });
 
-  function cardFrontHTML(card, receiver, quick) {
-    const giver = partnerOf(receiver);
+  function cardFrontHTML(card, opts) {
     if (card.type === "question") {
+      const d = opts.drawer;
       return `
         <p class="kicker">Question · Level 1</p>
-        <p class="card-who"><b style="color:${receiver.color}">${esc(receiver.name)}</b> answers</p>
+        <p class="card-who"><b style="color:${d.color}">${esc(d.name)}</b> drew it · you both answer</p>
         <p class="card-question">${esc(card.text)}</p>
-        <div class="card-meta"><span class="chip move">+${card.move} spaces</span></div>`;
+        <div class="card-meta"><span class="chip move">${esc(d.name)} +${card.move} spaces</span></div>`;
     }
+    const receiver = playerById(card.receiverId);
+    const giver = partnerOf(receiver);
     return `
-      <p class="kicker">${quick ? "Quick Roll" : "Foreplay"} · Level ${card.level}</p>
-      <p class="card-who"><b style="color:${giver.color}">${esc(giver.name)}</b> on <b style="color:${receiver.color}">${esc(receiver.name)}</b></p>
+      <p class="kicker">${opts.quick ? "Quick Roll" : "Foreplay"} · Level ${card.level}</p>
+      <p class="card-who"><b style="color:${giver.color}">${esc(giver.name)}</b>, on <b style="color:${receiver.color}">${esc(receiver.name)}</b></p>
       <p class="card-action">${esc(card.action)}</p>
       <p class="card-part">${esc(possessive(receiver.name))} ${esc(card.part)}</p>
       <div class="card-meta">
@@ -330,24 +353,26 @@
     return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`;
   }
 
-  function openCard(card, receiver, opts) {
+  function openCard(card, opts) {
     const ov = $("card-overlay");
     ov.hidden = false;
     ov.classList.add("open");
     $("card-stage").hidden = false;
     $("timer-stage").hidden = true;
     const front = $("card-front");
-    front.innerHTML = cardFrontHTML(card, receiver, opts.quick);
-    front.style.setProperty("--c", card.type === "question" ? "#b44dff" : receiver.color);
+    front.innerHTML = cardFrontHTML(card, opts);
+    front.style.setProperty("--c", card.type === "question" ? "#b44dff" : partnerOf(playerById(card.receiverId)).color);
 
     const actions = $("card-actions");
+    actions.classList.toggle("bottom", card.type === "question");
+    $("card-stage").classList.toggle("question", card.type === "question");
     if (card.type === "question") {
-      actions.innerHTML = `<button class="btn btn-primary big" id="btn-ready">Answered</button>`;
+      actions.innerHTML = `<button class="btn btn-primary big" id="btn-ready">We're both done · move on</button>`;
       $("btn-ready").onclick = () => finishCard(card, opts);
     } else {
       actions.innerHTML = `<button class="btn btn-primary big pulse" id="btn-ready">Ready?</button>
         ${opts.quick ? '<button class="btn btn-ghost" id="btn-card-close">Close</button>' : ""}`;
-      $("btn-ready").onclick = () => runTimer(card, receiver, opts);
+      $("btn-ready").onclick = () => runTimer(card, opts);
       if (opts.quick) $("btn-card-close").onclick = closeCard;
     }
 
@@ -380,13 +405,14 @@
   }
   function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
 
-  async function runTimer(card, receiver, opts) {
+  async function runTimer(card, opts) {
+    const receiver = playerById(card.receiverId);
     holdWakeLock();
     $("card-stage").hidden = true;
     const ts = $("timer-stage");
     ts.hidden = false;
-    ts.style.setProperty("--c", receiver.color);
     const giver = partnerOf(receiver);
+    ts.style.setProperty("--c", giver.color);
     $("timer-label").innerHTML = `<b>${esc(giver.name)}</b>: ${esc(card.action)} · ${esc(possessive(receiver.name))} ${esc(card.part)}`;
     const ring = $("ring-fg");
     const num = $("ring-num");

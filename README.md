@@ -1,8 +1,8 @@
-# Chutes & Lovers
+# Becca and Spencer's Intimate Competition
 
-A private, fully offline foreplay board game for Spencer and Becca. A random
-Chutes-and-Ladders board, a deck of action/question cards, timers, game stakes,
-a final position roll, and lifetime standings.
+A private, fully offline foreplay board game for Spencer and Becca: a random
+winding Chutes-and-Ladders style track, a deck of action/question cards, timers,
+game stakes, a final position roll, and lifetime standings.
 
 Nothing is loaded from the network: no CDNs, fonts, or analytics. Sounds are
 generated in the browser (Web Audio), and saves/standings live in the browser's
@@ -25,14 +25,16 @@ and standings are per browser/device.
 
 ## How a game works
 
-- **Start Game** picks who goes first, builds a random board (25–35 tiles,
-  exactly 2 ladders and 2 chutes), and rolls one **game stake** (tap the star to see it again).
+- **Start Game** picks who goes first, builds a random board (25–35 tiles on a
+  serpentine track, exactly 2 ladders and 2 chutes), and rolls one **game stake**
+  (tap the star to see it again).
 - On your turn tap the deck. You get either:
-  - a **foreplay card** (90%): an action on one of *your* body parts that your
-    partner performs, a time, and how many spaces you'll move. Tap **Ready?**
-    for a 3-second countdown, then the timer runs; at zero a chime plays and your
-    piece moves.
-  - a **question card** (10%): you answer it, tap **Answered**, and move 2 spaces.
+  - a **foreplay card** (90%): an action *you* do to your partner (e.g. "Spencer,
+    on Becca: Kiss · Becca's Ear"), a time, and how many spaces you'll move. Tap
+    **Ready?** for a 3-second countdown, then the timer runs; at zero a chime plays
+    and your piece moves.
+  - a **question card** (10%): you both answer it, then tap **We're both done ·
+    move on** at the bottom. The drawer moves 2 spaces.
 - Ladders move you up, chutes send you back. First to the FINISH tile wins (you don't need an exact roll).
 - At the end the winner's stake is shown and **Roll the finale** picks tonight's position + modifier.
 - The ☰ button saves and returns to the menu; **Continue Game** resumes it.
@@ -47,12 +49,23 @@ Reload the page after editing.
 | Key | What it is |
 | --- | --- |
 | `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
-| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `minTiles`/`maxTiles`, `ladders`, `chutes`, `timeRoundTo` (seconds), `countdownSeconds`. |
+| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `minTiles`/`maxTiles`, `ladders`, `chutes`, `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
-| `bodyParts` | Each body part, `who` can draw it (`MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. |
+| `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. |
 | `questions` | List of question strings. |
 | `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
 | `stakes` | List of stake strings; one is rolled at the start of each game. |
+
+### Spaces moved per level
+
+`settings.moveRanges` maps each level to `[min, max]` spaces (inclusive, picked uniformly):
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spaces | 1–2 | 2–3 | 2–4 | 3–5 | 4–5 | 4–6 | 4–6 | 5–6 | 5–6 |
+
+Levels 5, 7 and 8 aren't used in the sheet today; they're filled in between
+their neighbours. A level with no entry uses the closest listed level below it.
 
 ### Regenerating from the spreadsheet
 
@@ -75,19 +88,19 @@ changes. It overwrites `actions`, `bodyParts`, `questions` and `sex`, and keeps
 node tools/test-logic.js
 ```
 
-Runs sanity checks (board shape, gender filter, time rounding, question rate,
-position weights) and prints the average move per level.
+Runs sanity checks (board shape, card filtering, move ranges, time rounding,
+question rate, position weights) and prints the average move per level.
 
 ## How the spreadsheet is interpreted
 
 - **Actions tab:** cards are every `X` in the body part × action grid (rows 2–24).
-  Column B filters by the *drawing* player's gender, so the body part on the card
-  is the drawer's and the partner performs the action (e.g. Becca draws
-  "Lick · Becca's Clit"). The min/max time rows are rows 26–27 ("Short Time" / "Long Time"), below a blank row 25.
+  The drawer performs the action on their partner, so column B is matched against
+  the *partner's* gender: Spencer draws `MF` and `F` rows (Becca's body), Becca
+  draws `MF` and `M` rows (Spencer's body). The min/max time rows are rows 26–27 ("Short Time" / "Long Time"), below a blank row 25.
 - **Level Matrix:** gives the level for each card. Every `X` in Actions has a level, so no defaults were needed
   (the script warns if one is missing and uses 1). Levels present without an `X` are ignored.
-- **Spaces moved:** the level (1–9 in the sheet) is mapped linearly to 1–6 and jittered
-  by up to ±1.5, then clamped to 1–6. Averages: level 1 ≈ 1.2, level 3 ≈ 2.2, level 6 ≈ 4.1, level 9 ≈ 5.8.
+- **Spaces moved:** uniform within the level's range in `settings.moveRanges` (table above).
+- **Card times:** random within the action's min/max, rounded to the nearest 10 seconds (minimum 10).
 - **Questions:** level 1, flat 2 spaces, no timer.
 - **Positions:** cell chance = row `Chance` (column J) × column `Chance` (row 13), exactly what the
   sheet's formulas compute. "No Modifiers" is shown as "No modifiers".

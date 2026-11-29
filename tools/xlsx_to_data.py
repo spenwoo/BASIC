@@ -48,6 +48,9 @@ DEFAULT_SETTINGS = {
     "chutes": 2,
     "timeRoundTo": 10,
     "countdownSeconds": 3,
+    # Spaces moved per card level: [min, max] inclusive, picked uniformly.
+    "moveRanges": {"1": [1, 2], "2": [2, 3], "3": [2, 4], "4": [3, 5], "5": [4, 5],
+                   "6": [4, 6], "7": [4, 6], "8": [5, 6], "9": [5, 6]},
 }
 DEFAULT_STAKES = [
     "Loser gives the winner a 10-minute massage, anywhere the winner chooses.",

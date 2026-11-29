@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
   let ctx = null;
-  let muted = localStorage.getItem("cal.muted") === "1";
+  let muted = localStorage.getItem("bsic.muted") === "1";
 
   function ac() {
     if (!ctx) {
@@ -38,7 +38,7 @@
     isMuted() { return muted; },
     toggleMute() {
       muted = !muted;
-      localStorage.setItem("cal.muted", muted ? "1" : "0");
+      localStorage.setItem("bsic.muted", muted ? "1" : "0");
       return muted;
     },
     tick() { tone(880, 0, 0.12, { type: "square", vol: 0.12 }); },
