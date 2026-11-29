@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05060f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Intimate Competition">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Becca and Spencer&#39;s Intimate Competition</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <!-- Main menu -->
+    <section id="screen-menu" class="screen active" aria-label="Main menu">
+      <div class="menu">
+        <h1 class="logo"><span class="logo-top">Becca and Spencer's</span> <span class="red">Intimate</span> <span class="blue">Competition</span></h1>
+        <p class="tagline" id="tagline"></p>
+
+        <div class="menu-buttons">
+          <button class="btn btn-primary" id="btn-start">Start Game</button>
+          <button class="btn btn-blue" id="btn-continue" hidden>Continue Game <small id="continue-info"></small></button>
+        </div>
+
+        <div class="standings panel" aria-label="Lifetime standings">
+          <h2>Lifetime Standings</h2>
+          <div class="standings-row" id="standings"></div>
+          <p class="muted" id="standings-meta"></p>
+        </div>
+
+        <div class="panel quick">
+          <h2>Quick Roll</h2>
+          <div class="quick-buttons">
+            <button class="btn btn-blue" id="btn-quick-foreplay">Foreplay</button>
+            <button class="btn btn-red" id="btn-quick-sex">Sex</button>
+          </div>
+        </div>
+
+        <div class="menu-footer">
+          <button class="link" id="btn-mute"></button>
+          <button class="link" id="btn-reset">Reset standings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Who goes first -->
+    <section id="screen-setup" class="screen" aria-label="New game">
+      <div class="menu">
+        <h1 class="logo small"><span class="blue">New</span> <span class="red">Game</span></h1>
+        <p class="tagline">Who goes first?</p>
+        <div class="menu-buttons" id="first-buttons"></div>
+        <button class="btn btn-ghost" data-nav="menu">Back</button>
+      </div>
+    </section>
+
+    <!-- Game board -->
+    <section id="screen-game" class="screen" aria-label="Game">
+      <header class="topbar">
+        <button class="icon-btn" id="btn-pause" aria-label="Save and return to menu">&#9776;</button>
+        <div class="turn" id="turn-indicator"></div>
+        <button class="icon-btn" id="btn-stake" aria-label="Show game stakes">&#9733;</button>
+      </header>
+      <div class="game-body">
+        <div class="board-wrap"><svg id="board" role="img" aria-label="Game board"></svg></div>
+        <aside class="side">
+          <div class="progress" id="progress"></div>
+          <button class="deck" id="deck" aria-label="Draw a card">
+            <span class="deck-card c3"></span>
+            <span class="deck-card c2"></span>
+            <span class="deck-card c1"><span class="deck-label">DRAW</span><span class="deck-heart">&#9829;</span></span>
+          </button>
+          <p class="hint" id="deck-hint">Tap the deck to draw</p>
+        </aside>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Card / countdown / timer -->
+  <div class="overlay" id="card-overlay" hidden>
+    <div class="card-stage" id="card-stage">
+      <div class="card3d" id="card3d">
+        <div class="card-face card-front" id="card-front"></div>
+        <div class="card-face card-back"><span class="deck-heart">&#9829;</span></div>
+      </div>
+      <div class="card-actions" id="card-actions"></div>
+    </div>
+    <div class="timer-stage" id="timer-stage" hidden>
+      <p class="timer-label" id="timer-label"></p>
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+          <circle class="ring-fg" id="ring-fg" cx="100" cy="100" r="88"></circle>
+        </svg>
+        <div class="ring-num" id="ring-num"></div>
+      </div>
+      <div class="timer-buttons" id="timer-buttons">
+        <button class="btn btn-ghost" id="btn-timer-pause">Pause</button>
+        <button class="btn btn-ghost" id="btn-timer-skip">Done early</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic modal -->
+  <div class="overlay" id="modal" hidden>
+    <div class="modal panel" id="modal-body" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="data/game-data.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

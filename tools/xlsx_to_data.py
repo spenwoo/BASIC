@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Regenerate data/game-data.js from "game data.xlsx".
+
+Usage (from the repo root):
+    pip install -r tools/requirements.txt
+    python3 tools/xlsx_to_data.py                      # uses "game data.xlsx"
+    python3 tools/xlsx_to_data.py path/to/other.xlsx   # any workbook with the same tabs
+
+Sheets are read by their header text, not fixed cell positions, so new rows
+(body parts, positions, questions) and new columns (actions, modifiers) are
+picked up automatically as long as the layout stays the same:
+
+  Actions       A = body part, B = who (MF / M / F), C.. = one column per action,
+                "X" marks an allowed combo. Rows whose column A starts with
+                "Short Time" / "Long Time" hold min / max seconds per action.
+  Level Matrix  Same body parts x actions grid, each cell a level number.
+  Questions     Column A, one question per row (row 1 is the header).
+  Positions     A = position, header row = modifiers, column "Chance" = position
+                weight, row "Chance" = modifier weight. Cell weight = product.
+  Game Stakes   (optional) Column A, one stake per row. If the tab is missing,
+                the stakes already in data/game-data.js are kept.
+
+Players and settings are always kept from the existing data/game-data.js.
+"""
+import json
+import sys
+from pathlib import Path
+
+try:
+    import openpyxl
+except ImportError:
+    sys.exit("openpyxl is required: pip install -r tools/requirements.txt")
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "game-data.js"
+PREFIX = "window.GAME_DATA = "
+
+DEFAULT_PLAYERS = [
+    {"id": "spencer", "name": "Spencer", "gender": "M", "color": "#1ea7ff"},
+    {"id": "becca", "name": "Becca", "gender": "F", "color": "#ff2a6d"},
+]
+DEFAULT_SETTINGS = {
+    "questionChance": 0.10,
+    "questionMove": 2,
+    "minTiles": 25,
+    "maxTiles": 35,
+    "ladders": 2,
+    "chutes": 2,
+    "timeRoundTo": 10,
+    "countdownSeconds": 3,
+    # Spaces moved per card level: [min, max] inclusive, picked uniformly.
+    "moveRanges": {"1": [1, 2], "2": [2, 3], "3": [2, 4], "4": [3, 5], "5": [4, 5],
+                   "6": [4, 6], "7": [4, 6], "8": [5, 6], "9": [5, 6]},
+}
+DEFAULT_STAKES = [
+    "Loser gives the winner a 10-minute massage, anywhere the winner chooses.",
+    "Loser undresses the winner, slowly.",
+    "Winner gets one 'yes': the loser agrees to one (reasonable) request tonight.",
+    "Loser makes the winner breakfast in bed tomorrow.",
+    "Winner picks the music and the lighting for tonight.",
+    "Loser wears an outfit of the winner's choice on the next date night.",
+    "Loser is the winner's personal servant for 30 minutes.",
+    "Winner plans the next date night, loser pays.",
+    "Loser sends the winner a flirty text every day this week.",
+    "Winner gets a back scratch every night this week.",
+]
+
+
+def text(v):
+    return "" if v is None else str(v).strip()
+
+
+def num(v):
+    if v is None or text(v) == "":
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def clean_num(x):
+    return int(x) if x is not None and float(x).is_integer() else x
+
+
+def header_cols(ws, start_col):
+    cols = {}
+    for c in range(start_col, ws.max_column + 1):
+        h = text(ws.cell(1, c).value)
+        if h:
+            cols[h] = c
+    return cols
+
+
+def load_existing():
+    if not OUT.exists():
+        return {}
+    src = OUT.read_text(encoding="utf-8")
+    start = src.index(PREFIX) + len(PREFIX)
+    end = src.rindex("}") + 1
+    return json.loads(src[start:end])
+
+
+def read_actions(wb, warnings):
+    ws = wb["Actions"]
+    lv = wb["Level Matrix"]
+    action_cols = header_cols(ws, 3)
+    level_cols = header_cols(lv, 2)
+    level_rows = {text(lv.cell(r, 1).value): r for r in range(2, lv.max_row + 1) if text(lv.cell(r, 1).value)}
+
+    mins, maxs = {}, {}
+    body_parts = []
+    for r in range(2, ws.max_row + 1):
+        label = text(ws.cell(r, 1).value)
+        if not label:
+            continue
+        low = label.lower()
+        if low.startswith("short time") or low.startswith("long time"):
+            target = mins if low.startswith("short") else maxs
+            for name, c in action_cols.items():
+                target[name] = num(ws.cell(r, c).value)
+            continue
+        who = text(ws.cell(r, 2).value).upper() or "MF"
+        if who not in ("MF", "M", "F"):
+            warnings.append(f"Actions!B{r}: unknown who '{who}' for {label}, treating as MF")
+            who = "MF"
+        cells = {}
+        for name, c in action_cols.items():
+            if text(ws.cell(r, c).value).upper() != "X":
+                continue
+            level = None
+            if label in level_rows and name in level_cols:
+                level = num(lv.cell(level_rows[label], level_cols[name]).value)
+            if level is None:
+                level = 1
+                warnings.append(f"No level for '{name} {label}' in Level Matrix, defaulting to 1")
+            cells[name] = clean_num(level)
+        if cells:
+            body_parts.append({"name": label, "who": who, "actions": cells})
+
+    actions = []
+    for name in action_cols:
+        lo, hi = mins.get(name), maxs.get(name)
+        if lo is None or hi is None:
+            warnings.append(f"Missing time range for action '{name}', defaulting to 30-60s")
+            lo, hi = lo or 30, hi or 60
+        if lo > hi:
+            lo, hi = hi, lo
+        actions.append({"name": name, "minSeconds": clean_num(lo), "maxSeconds": clean_num(hi)})
+    return actions, body_parts
+
+
+def read_column_a(ws):
+    out = []
+    for r in range(2, ws.max_row + 1):
+        v = text(ws.cell(r, 1).value)
+        if v:
+            out.append(v)
+    return out
+
+
+def read_positions(wb, warnings):
+    ws = wb["Positions"]
+    cols = header_cols(ws, 2)
+    chance_col = cols.pop("Chance", None)
+    if chance_col is None:
+        sys.exit("Positions tab needs a column headed 'Chance'")
+    chance_row = None
+    positions = []
+    for r in range(2, ws.max_row + 1):
+        label = text(ws.cell(r, 1).value)
+        if not label:
+            continue
+        if label.lower() == "chance":
+            chance_row = r
+            continue
+        w = num(ws.cell(r, chance_col).value)
+        if w is None:
+            warnings.append(f"Positions!{label}: no chance, defaulting to 0")
+            w = 0
+        positions.append({"name": label, "weight": clean_num(w)})
+    if chance_row is None:
+        sys.exit("Positions tab needs a row labelled 'Chance'")
+    modifiers = []
+    for name, c in cols.items():
+        w = num(ws.cell(chance_row, c).value)
+        modifiers.append({"name": name, "weight": clean_num(w or 0)})
+    return {"positions": positions, "modifiers": modifiers}
+
+
+def main():
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "game data.xlsx"
+    wb = openpyxl.load_workbook(src)
+    existing = load_existing()
+    warnings = []
+
+    actions, body_parts = read_actions(wb, warnings)
+    stakes = read_column_a(wb["Game Stakes"]) if "Game Stakes" in wb.sheetnames else existing.get("stakes", DEFAULT_STAKES)
+
+    data = {
+        "players": existing.get("players", DEFAULT_PLAYERS),
+        "settings": {**DEFAULT_SETTINGS, **existing.get("settings", {})},
+        "actions": actions,
+        "bodyParts": body_parts,
+        "questions": read_column_a(wb["Questions"]),
+        "sex": read_positions(wb, warnings),
+        "stakes": stakes,
+    }
+
+    header = (
+        "// Game data for the board game. Edit freely, or regenerate the\n"
+        "// spreadsheet-derived parts with: python3 tools/xlsx_to_data.py\n"
+        "// The part after the '=' must stay valid JSON (no comments inside it).\n"
+    )
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(header + PREFIX + json.dumps(data, indent=2, ensure_ascii=False) + ";\n", encoding="utf-8")
+
+    cells = sum(len(b["actions"]) for b in body_parts)
+    print(f"Wrote {OUT.relative_to(ROOT)}: {len(body_parts)} body parts, {len(actions)} actions, "
+          f"{cells} foreplay cards, {len(data['questions'])} questions, "
+          f"{len(data['sex']['positions'])} positions x {len(data['sex']['modifiers'])} modifiers, "
+          f"{len(stakes)} stakes")
+    for w in warnings:
+        print("WARNING:", w)
+
+
+if __name__ == "__main__":
+    main()

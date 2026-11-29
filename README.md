@@ -1,1 +1,108 @@
-# BASIC
+# Becca and Spencer's Intimate Competition
+
+A private, fully offline foreplay board game for Spencer and Becca: a random
+winding Chutes-and-Ladders style track, a deck of action/question cards, timers,
+game stakes, a final position roll, and lifetime standings.
+
+Nothing is loaded from the network: no CDNs, fonts, or analytics. Sounds are
+generated in the browser (Web Audio), and saves/standings live in the browser's
+`localStorage` on that device.
+
+## Running it
+
+**Easiest:** open `index.html` in a browser (double-click it). Everything works from `file://`.
+
+**On a phone / as an installable app:** serve the folder on your local network and open it on the phone:
+
+```bash
+python3 -m http.server 8000          # from the repo root
+# then open http://<your-computer-ip>:8000 on the phone
+```
+
+When served over http(s) the app registers a service worker, so after one visit
+it keeps working with no connection, and you can "Add to Home Screen". Saves
+and standings are per browser/device.
+
+## How a game works
+
+- **Start Game** picks who goes first, builds a random board (25–35 tiles on a
+  serpentine track, exactly 2 ladders and 2 chutes), and rolls one **game stake**
+  (tap the star to see it again).
+- On your turn tap the deck. You get either:
+  - a **foreplay card** (90%): an action *you* do to your partner (e.g. "Spencer,
+    on Becca: Kiss · Becca's Ear"), a time, and how many spaces you'll move. Tap
+    **Ready?** for a 3-second countdown, then the timer runs; at zero a chime plays
+    and your piece moves.
+  - a **question card** (10%): you both answer it, then tap **We're both done ·
+    move on** at the bottom. The drawer moves 2 spaces.
+- Ladders move you up, chutes send you back. First to the FINISH tile wins (you don't need an exact roll).
+- At the end the winner's stake is shown and **Roll the finale** picks tonight's position + modifier.
+- The ☰ button saves and returns to the menu; **Continue Game** resumes it.
+- **Quick Roll** on the menu gives a random foreplay card (with optional timer) or a random position without playing a game.
+
+## Editing the game data
+
+All content lives in **`data/game-data.js`**. It is plain JSON after
+`window.GAME_DATA =` (keep it valid JSON: double quotes, no trailing commas, no comments inside).
+Reload the page after editing.
+
+| Key | What it is |
+| --- | --- |
+| `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
+| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `minTiles`/`maxTiles`, `ladders`, `chutes`, `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
+| `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
+| `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. |
+| `questions` | List of question strings. |
+| `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
+| `stakes` | List of stake strings; one is rolled at the start of each game. |
+
+### Spaces moved per level
+
+`settings.moveRanges` maps each level to `[min, max]` spaces (inclusive, picked uniformly):
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spaces | 1–2 | 2–3 | 2–4 | 3–5 | 4–5 | 4–6 | 4–6 | 5–6 | 5–6 |
+
+Levels 5, 7 and 8 aren't used in the sheet today; they're filled in between
+their neighbours. A level with no entry uses the closest listed level below it.
+
+### Regenerating from the spreadsheet
+
+`game data.xlsx` is the original source. After editing it, rebuild the data file:
+
+```bash
+pip install -r tools/requirements.txt
+python3 tools/xlsx_to_data.py            # or: python3 tools/xlsx_to_data.py other.xlsx
+```
+
+The script reads tabs by their header text, so adding rows (body parts,
+positions, questions) or columns (actions, modifiers) works without code
+changes. It overwrites `actions`, `bodyParts`, `questions` and `sex`, and keeps
+`players`, `settings` and `stakes` from the existing `data/game-data.js`. If you add a
+**Game Stakes** tab (one stake per row in column A, header in row 1), it will be used for `stakes`.
+
+### Checking the rules
+
+```bash
+node tools/test-logic.js
+```
+
+Runs sanity checks (board shape, card filtering, move ranges, time rounding,
+question rate, position weights) and prints the average move per level.
+
+## How the spreadsheet is interpreted
+
+- **Actions tab:** cards are every `X` in the body part × action grid (rows 2–24).
+  The drawer performs the action on their partner, so column B is matched against
+  the *partner's* gender: Spencer draws `MF` and `F` rows (Becca's body), Becca
+  draws `MF` and `M` rows (Spencer's body). The min/max time rows are rows 26–27 ("Short Time" / "Long Time"), below a blank row 25.
+- **Level Matrix:** gives the level for each card. Every `X` in Actions has a level, so no defaults were needed
+  (the script warns if one is missing and uses 1). Levels present without an `X` are ignored.
+- **Spaces moved:** uniform within the level's range in `settings.moveRanges` (table above).
+- **Card times:** random within the action's min/max, rounded to the nearest 10 seconds (minimum 10).
+- **Questions:** level 1, flat 2 spaces, no timer.
+- **Positions:** cell chance = row `Chance` (column J) × column `Chance` (row 13), exactly what the
+  sheet's formulas compute. "No Modifiers" is shown as "No modifiers".
+- **Game Stakes:** the workbook has no Game Stakes tab, so `stakes` holds a starter list. Edit it freely.
+- Recently drawn cards (last 30) are avoided so repeats are rare.
