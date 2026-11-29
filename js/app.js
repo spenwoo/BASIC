@@ -105,21 +105,90 @@
     if (confirm("Reset lifetime standings to 0–0?")) { localStorage.removeItem(RECORDS_KEY); renderMenu(); }
   });
 
-  $("btn-quick-foreplay").addEventListener("click", () => {
+  /* ---------- quick-roll reels ---------- */
+
+  const REEL_ITEM = 64;
+  const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+
+  /** Reel strip of decoys ending on the pre-chosen result; returns the strip's HTML and final index. */
+  function reelHTML(decoys, finalItem) {
+    const items = [...decoys, finalItem, ...decoys.slice(0, 2)];
+    return { html: `<div class="reel"><div class="reel-strip">${items.map((x) => `<div class="reel-item">${x}</div>`).join("")}</div></div>`, final: decoys.length };
+  }
+
+  /** Spin every .reel in `root` to its final index, easing out; reel i stops after durations[i] ms. */
+  function spinReels(root, finals, durations) {
+    const strips = [...root.querySelectorAll(".reel-strip")];
+    const lastIdx = strips.map(() => -1);
+    const start = performance.now();
+    const place = (el, idx) => { el.style.transform = `translateY(${REEL_ITEM - idx * REEL_ITEM}px)`; };
+    strips.forEach((el) => place(el, 0));
+    return new Promise((resolve) => {
+      function frame(now) {
+        let running = false;
+        strips.forEach((el, i) => {
+          const t = Math.min(1, (now - start) / durations[i]);
+          const pos = easeOut(t) * finals[i];
+          place(el, pos);
+          const idx = Math.floor(pos + 0.5);
+          if (idx !== lastIdx[i] && t < 1) { lastIdx[i] = idx; Sound.reelTick(); }
+          if (t < 1) running = true;
+          else if (!el.classList.contains("stopped")) {
+            el.classList.add("stopped");
+            el.children[finals[i]].classList.add("hit");
+            Sound.reelStop();
+          }
+        });
+        if (running) requestAnimationFrame(frame);
+        else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  const decoys = (n, make) => Array.from({ length: n }, make);
+  const foreplayItem = (c) => {
+    const r = playerById(c.receiverId);
+    return `<b>${esc(c.action)}</b><span style="color:${r.color}">${esc(possessive(r.name))} ${esc(c.part)}</span>`;
+  };
+  const modName = (m) => (m === "No Modifiers" ? "No modifiers" : m);
+
+  let rolling = false;
+  $("btn-quick-foreplay").addEventListener("click", async () => {
+    if (rolling) return;
+    rolling = true;
     const c = L.quickForeplay(D);
+    const reel = reelHTML(decoys(26, () => foreplayItem(L.quickForeplay(D))), foreplayItem(c));
+    modal(`
+      <p class="kicker">Quick Roll · Foreplay</p>
+      <div class="reels" id="reels">${reel.html}</div>`);
+    await spinReels($("reels"), [reel.final], [3000]);
+    await sleep(500);
+    closeModal();
+    rolling = false;
     openCard({ ...c, move: null }, { quick: true });
   });
   $("btn-quick-sex").addEventListener("click", quickSex);
 
-  function quickSex() {
+  async function quickSex() {
+    if (rolling) return;
+    rolling = true;
     const s = L.rollSex(D);
+    const pos = reelHTML(decoys(24, () => `<b>${esc(L.pick(D.sex.positions).name)}</b>`), `<b>${esc(s.position)}</b>`);
+    const mod = reelHTML(decoys(30, () => `<span>${esc(modName(L.pick(D.sex.modifiers).name))}</span>`), `<span>${esc(modName(s.modifier))}</span>`);
     modal(`
+      <p class="kicker red">Quick Roll · Sex</p>
+      <div class="reels two" id="reels">${pos.html}${mod.html}</div>`);
+    await spinReels($("reels"), [pos.final, mod.final], [2700, 3300]);
+    await sleep(400);
+    rolling = false;
+    $("modal-body").innerHTML = `
       <p class="kicker red">Quick Roll · Sex</p>
       <div class="finale">${finaleHTML(s)}</div>
       <div class="modal-buttons">
         <button class="btn btn-red" id="m-again">Roll again</button>
         <button class="btn btn-ghost" id="m-close">Close</button>
-      </div>`);
+      </div>`;
     $("m-again").onclick = quickSex;
     $("m-close").onclick = closeModal;
   }
@@ -157,9 +226,15 @@
       <p class="kicker">${isStart ? "New game" : "Game in progress"}</p>
       <h2 class="stake-title">Tonight's stakes</h2>
       <p class="stake-text">${esc(game.stake)}</p>
-      <p class="muted">${game.board.tiles} tiles · 2 ladders · 2 chutes · first to the finish wins</p>
+      <p class="muted">${boardSummary(game.board)} · first to the finish wins</p>
       <div class="modal-buttons"><button class="btn btn-primary" id="m-ok">${isStart ? "Let's play" : "Back to board"}</button></div>`);
     $("m-ok").onclick = closeModal;
+  }
+
+  function boardSummary(b) {
+    const n = (kind) => b.jumps.filter((j) => j.kind === kind).length;
+    const plural = (k, word) => `${k} ${word}${k === 1 ? "" : "s"}`;
+    return `${b.tiles} tiles · ${plural(n("ladder"), "ladder")} · ${plural(n("chute"), "chute")}`;
   }
 
   $("btn-stake").addEventListener("click", () => showStake(false));
@@ -384,7 +459,7 @@
     if (card.type === "question") {
       const d = opts.drawer;
       return `
-        <p class="kicker">Question · Level 1</p>
+        <p class="kicker">Question</p>
         <p class="card-who"><b style="color:${d.color}">${esc(d.name)}</b> drew it · you both answer</p>
         <p class="card-question">${esc(card.text)}</p>
         <div class="card-meta"><span class="chip move">${esc(d.name)} +${card.move} spaces</span></div>`;
@@ -392,7 +467,7 @@
     const receiver = playerById(card.receiverId);
     const giver = partnerOf(receiver);
     return `
-      <p class="kicker">${opts.quick ? "Quick Roll" : "Foreplay"} · Level ${card.level}</p>
+      <p class="kicker">${opts.quick ? "Quick Roll · " : ""}Foreplay</p>
       <p class="card-who"><b style="color:${giver.color}">${esc(giver.name)}</b>, on <b style="color:${receiver.color}">${esc(receiver.name)}</b></p>
       <p class="card-action">${esc(card.action)}</p>
       <p class="card-part">${esc(possessive(receiver.name))} ${esc(card.part)}</p>

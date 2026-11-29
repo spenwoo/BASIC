@@ -43,7 +43,7 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
 ## How a game works
 
 - **Start Game** picks who goes first, builds a random board (25–35 tiles on a
-  serpentine track, exactly 2 ladders and 2 chutes), and rolls one **game stake**
+  serpentine track with 2–4 ladders and 2–4 chutes, each count random), and rolls one **game stake**
   (tap the star to see it again).
 - On your turn tap the deck. You get either:
   - a **foreplay card** (90%): an action *you* do to your partner (e.g. "Spencer,
@@ -56,7 +56,9 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
 - At the end the winner's stake is shown and **Roll the finale** picks tonight's position + modifier.
 - The ☰ button saves and opens the pause menu (Resume, How to Play, Settings, Save & exit);
   **Continue Game** on the main menu resumes a saved game.
-- **Quick Roll** on the menu gives a random foreplay card (with optional timer) or a random position without playing a game.
+- **Quick Roll** on the menu spins a slot-style reel (about 3 seconds) and lands on a random foreplay card
+  (with optional timer) or a random position + modifier, without playing a game. The result is picked
+  first with the normal weights; the reel just animates toward it.
 
 ## How to Play and Settings
 
@@ -81,9 +83,9 @@ Reload the page after editing.
 | Key | What it is |
 | --- | --- |
 | `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
-| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `minTiles`/`maxTiles`, `ladders`, `chutes`, `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
+| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
-| `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. |
+| `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
 | `questions` | List of question strings. |
 | `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
 | `stakes` | List of stake strings; one is rolled at the start of each game. |

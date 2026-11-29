@@ -42,6 +42,8 @@
       return muted;
     },
     tick() { tone(880, 0, 0.12, { type: "square", vol: 0.12 }); },
+    reelTick() { tone(1500, 0, 0.03, { type: "square", vol: 0.05 }); },
+    reelStop() { tone(660, 0, 0.12, { type: "triangle", vol: 0.2 }); tone(990, 0.08, 0.3, { type: "triangle", vol: 0.2 }); },
     go() { tone(1320, 0, 0.25, { type: "square", vol: 0.15 }); },
     draw() { tone(300, 0, 0.18, { type: "triangle", to: 900, vol: 0.15 }); },
     step() { tone(520, 0, 0.06, { type: "triangle", vol: 0.1 }); },

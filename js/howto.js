@@ -9,6 +9,8 @@
   };
   const fmtSecs = (s) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : `${s}s`);
 
+  const range = (min, max, fixed) => (min != null && max != null ? (min === max ? `${min}` : `${min}–${max}`) : `${fixed ?? 2}`);
+
   function html(D, L) {
     const s = D.settings;
     const [a, b] = D.players;
@@ -48,7 +50,7 @@
       <section class="htp-card">
         <h3>The board</h3>
         <ul>
-          <li>Every game gets a new random board with exactly <b>${s.ladders} ladders</b> and <b>${s.chutes} chutes</b>.</li>
+          <li>Every game gets a new random board with <b>${range(s.minLadders, s.maxLadders, s.ladders)} ladders</b> and <b>${range(s.minChutes, s.maxChutes, s.chutes)} chutes</b>, each count picked at random. Tap ★ in a game to see this board's counts.</li>
           <li><span class="blue-t">Ladders</span>: land on a tile with a <span class="blue-t">blue ring</span> and you climb up.</li>
           <li><span class="red-t">Chutes</span>: land on a tile with a <span class="red-t">red ring</span> and you slide back down.</li>
           <li>Follow the arrows: the track snakes back and forth from START to FINISH.</li>
@@ -79,7 +81,7 @@
 
       <section class="htp-card">
         <h3>How far you move</h3>
-        <p>Every foreplay card has a level. Hotter cards have higher levels and move you further,
+        <p>Every foreplay card has a hidden level (it isn't shown on the card). Hotter cards have higher levels and move you further,
         a random number of spaces within the range below.</p>
         <table class="htp-table"><thead><tr><th>Level</th><th>Spaces</th></tr></thead><tbody>${moveRows}</tbody></table>
         ${[...levels].some((lv) => !usedLevels.has(lv)) ? '<p class="muted small">Dimmed levels aren\'t on any card yet.</p>' : ""}
