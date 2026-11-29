@@ -75,11 +75,31 @@
     return { drink: (o.drink || 0) / total, question: (o.question || 0) / total, action: (o.action || 0) / total };
   }
 
+  /** Card modifiers whose tile range (inclusive; maxTile null = no upper limit) covers `tile`. */
+  function modifiersForTile(data, tile) {
+    return (data.cardModifiers || []).filter((m) => tile >= m.minTile && (m.maxTile == null || tile <= m.maxTile));
+  }
+
+  /**
+   * At most one modifier per card: one roll in which each modifier eligible for the
+   * tile takes `cardModifierChance` (shares are scaled down if they'd exceed 100%).
+   * A rolled modifier the card's action isn't marked for is dropped, not rerolled.
+   */
+  function rollCardModifier(data, action, tile) {
+    const eligible = tile == null ? [] : modifiersForTile(data, tile);
+    if (!eligible.length) return null;
+    const share = Math.min(data.settings.cardModifierChance ?? 0.2, 1 / eligible.length);
+    const i = Math.floor(rand() / share);
+    const m = eligible[i];
+    return m && m.actions.includes(action) ? m.text : null;
+  }
+
   /**
    * Draw a card for the given player. Action cards are things the drawer does to
    * their partner, so they are filtered by the partner's gender. `recent` is a
    * list of recent card keys to avoid repeats. With opts.drinking, some draws are
-   * drinking cards (every value equally likely, no move, no timer).
+   * drinking cards (every value equally likely, no move, no timer). opts.tile is
+   * the drawer's tile, which decides the card modifiers that can apply.
    */
   function drawCard(data, player, recent, opts) {
     const s = data.settings;
@@ -97,7 +117,7 @@
     const fresh = cells.filter((c) => !recent.includes("A:" + c.action + "|" + c.part));
     const cell = pick(fresh.length ? fresh : cells);
     const a = actionByName(data, cell.action);
-    return {
+    const card = {
       type: "action",
       action: cell.action,
       part: cell.part,
@@ -106,6 +126,9 @@
       move: moveForLevel(data, cell.level),
       receiverId: receiver.id,
     };
+    const modifier = rollCardModifier(data, cell.action, opts && opts.tile);
+    if (modifier) card.modifier = modifier;
+    return card;
   }
 
   /** Quick-roll foreplay: any cell, with the receiving player chosen to match the row's gender. */
@@ -262,7 +285,7 @@
 
   const api = {
     setRandom, randInt, pick, weightedPick, foreplayCells, randomSeconds, moveForLevel, partnerOf,
-    cardKey, drawOdds, drawCard, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
+    cardKey, drawOdds, modifiersForTile, rollCardModifier, drawCard, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;

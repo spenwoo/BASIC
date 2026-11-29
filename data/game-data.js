@@ -19,6 +19,7 @@ window.GAME_DATA = {
   "settings": {
     "questionChance": 0.1,
     "questionMove": 2,
+    "cardModifierChance": 0.2,
     "drinkingModeOdds": {
       "drink": 0.4,
       "question": 0.06,
@@ -504,6 +505,125 @@ window.GAME_DATA = {
         "Pinch": 6,
         "Use Vibrator": 9
       }
+    }
+  ],
+  "cardModifiers": [
+    {
+      "text": "Do this while making eye contact",
+      "minTile": 10,
+      "maxTile": 20,
+      "actions": [
+        "Massage",
+        "Massage With Lube",
+        "Tickle",
+        "Rub",
+        "Stroke",
+        "Stroke With Lube",
+        "Finger",
+        "Kiss",
+        "Suck",
+        "Lick",
+        "Bite",
+        "Slap",
+        "Pinch",
+        "Use Vibrator",
+        "Give Hickey"
+      ]
+    },
+    {
+      "text": "Do this while kissing their neck",
+      "minTile": 10,
+      "maxTile": 20,
+      "actions": [
+        "Massage",
+        "Massage With Lube",
+        "Tickle",
+        "Rub",
+        "Stroke",
+        "Stroke With Lube",
+        "Finger",
+        "Slap",
+        "Pinch",
+        "Use Vibrator"
+      ]
+    },
+    {
+      "text": "Do this while touching yourself",
+      "minTile": 21,
+      "maxTile": 30,
+      "actions": [
+        "Massage",
+        "Massage With Lube",
+        "Tickle",
+        "Rub",
+        "Stroke",
+        "Stroke With Lube",
+        "Finger",
+        "Kiss",
+        "Suck",
+        "Lick",
+        "Bite",
+        "Slap",
+        "Pinch",
+        "Use Vibrator",
+        "Give Hickey"
+      ]
+    },
+    {
+      "text": "Do this while making out",
+      "minTile": 21,
+      "maxTile": 30,
+      "actions": [
+        "Massage",
+        "Massage With Lube",
+        "Tickle",
+        "Rub",
+        "Stroke",
+        "Stroke With Lube",
+        "Finger",
+        "Slap",
+        "Pinch",
+        "Use Vibrator"
+      ]
+    },
+    {
+      "text": "Do this while dry humping",
+      "minTile": 30,
+      "maxTile": null,
+      "actions": [
+        "Massage",
+        "Massage With Lube",
+        "Tickle",
+        "Rub",
+        "Stroke",
+        "Stroke With Lube",
+        "Kiss",
+        "Slap",
+        "Pinch",
+        "Use Vibrator",
+        "Give Hickey"
+      ]
+    },
+    {
+      "text": "Do this with a finger inside them",
+      "minTile": 30,
+      "maxTile": null,
+      "actions": [
+        "Massage",
+        "Massage With Lube",
+        "Tickle",
+        "Rub",
+        "Stroke",
+        "Stroke With Lube",
+        "Kiss",
+        "Suck",
+        "Lick",
+        "Bite",
+        "Slap",
+        "Pinch",
+        "Use Vibrator",
+        "Give Hickey"
+      ]
     }
   ],
   "questions": [

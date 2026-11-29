@@ -67,6 +67,58 @@ for (let i = 0; i < 90000; i++) { const st = L.rollStake(D); stakeCounts[st] = (
 assert.strictEqual(Object.keys(stakeCounts).length, D.stakes.length);
 for (const st of D.stakes) assert(Math.abs(stakeCounts[st] / 90000 - 1 / D.stakes.length) < 0.01, "stake odds " + st);
 
+// Card modifiers: tile ranges are inclusive tile numbers; "30+" has no upper limit.
+const mods = D.cardModifiers;
+assert.strictEqual(mods.length, 6);
+const forTile = (t) => L.modifiersForTile(D, t).map((m) => m.text);
+assert.deepStrictEqual(forTile(1), []);
+assert.deepStrictEqual(forTile(9), []);
+assert.strictEqual(forTile(10).length, 2);
+assert.deepStrictEqual(forTile(20), forTile(10));
+assert.strictEqual(forTile(21).length, 2);
+assert.notDeepStrictEqual(forTile(21), forTile(20));
+assert.strictEqual(forTile(30).length, 4, "tile 30 is in both 21-30 and 30+");
+assert.strictEqual(forTile(31).length, 2);
+assert.deepStrictEqual(forTile(35), forTile(31));
+assert.strictEqual(L.rollCardModifier(D, "Massage", null), null);
+
+function modifierRates(action, tile, n) {
+  const out = {};
+  for (let i = 0; i < n; i++) { const m = L.rollCardModifier(D, action, tile) || "none"; out[m] = (out[m] || 0) + 1; }
+  for (const k in out) out[k] /= n;
+  return out;
+}
+const near = (x, y) => Math.abs((x || 0) - y) < 0.01;
+// Both tile-10-20 modifiers fit Massage: 20% each, 60% none (never two).
+let mr = modifierRates("Massage", 15, 100000);
+assert(near(mr["Do this while making eye contact"], 0.2) && near(mr["Do this while kissing their neck"], 0.2) && near(mr.none, 0.6), JSON.stringify(mr));
+// "Kissing their neck" has no X under Kiss: when rolled it's dropped, not swapped for the other one.
+mr = modifierRates("Kiss", 15, 100000);
+assert(near(mr["Do this while making eye contact"], 0.2) && near(mr.none, 0.8) && !mr["Do this while kissing their neck"], JSON.stringify(mr));
+// Tile 30: all four eligible, 20% each.
+mr = modifierRates("Massage", 30, 100000);
+assert(Object.keys(mr).length === 5 && near(mr.none, 0.2), JSON.stringify(mr));
+// Shares are capped so they never exceed 100% in total.
+const crowded = { ...D, cardModifiers: Array.from({ length: 8 }, (_, i) => ({ text: "m" + i, minTile: 1, maxTile: null, actions: ["Massage"] })) };
+assert.strictEqual(L.rollCardModifier(crowded, "Massage", 5) !== null, true);
+// drawCard: modifiers only on action cards, only from the drawer's tile, always one the action allows.
+let modded = 0, actionsAt15 = 0;
+for (let i = 0; i < 20000; i++) {
+  const c = L.drawCard(D, i % 2 ? M : F, [], { tile: 15, drinking: i % 3 === 0 });
+  if (c.type !== "action") { assert.strictEqual(c.modifier, undefined); continue; }
+  actionsAt15++;
+  if (!c.modifier) continue;
+  modded++;
+  const m = mods.find((x) => x.text === c.modifier);
+  assert(m && m.minTile <= 15 && m.maxTile >= 15 && m.actions.includes(c.action), JSON.stringify(c));
+}
+assert(modded > 0);
+for (let i = 0; i < 3000; i++) {
+  assert.strictEqual(L.drawCard(D, M, [], { tile: 5 }).modifier, undefined);
+  assert.strictEqual(L.drawCard(D, M, []).modifier, undefined);
+  assert.strictEqual(L.quickForeplay(D).modifier, undefined);
+}
+
 const qRate = tally.question / 20000;
 assert(qRate > 0.08 && qRate < 0.12, `question rate ${qRate}`);
 assert.strictEqual(tally.drink, undefined, "no drinking cards with Drinking Mode off");
@@ -105,6 +157,7 @@ assert.deepStrictEqual(L.applyMove(b, 17, 3).end, 9);
 assert.strictEqual(L.applyMove(b, 27, 6).won, true);
 
 console.log("Question rate:", (qRate * 100).toFixed(1) + "%");
+console.log("Foreplay cards drawn from tile 15 with an add-on:", ((modded / actionsAt15) * 100).toFixed(1) + "%");
 console.log("Drinking Mode rates:", Object.entries(dTally).map(([k, v]) => `${k} ${((v / ND) * 100).toFixed(1)}%`).join(", "));
 console.log("Average move by level:");
 for (const lv of Object.keys(movesByLevel).sort((a, b) => a - b)) {

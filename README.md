@@ -101,9 +101,10 @@ Reload the page after editing.
 | Key | What it is |
 | --- | --- |
 | `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
-| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
+| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `cardModifierChance` (0.20: the chance of each add-on that covers the drawer's tile), `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
 | `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
+| `cardModifiers` | Add-ons for foreplay cards: `text`, the tile range `minTile`–`maxTile` (inclusive; `maxTile: null` = no limit), and the `actions` it can go with. |
 | `questions` | List of question strings. |
 | `drinks` | Drinking Mode cards; each is equally likely. Not in the spreadsheet, so the converter keeps this list. |
 | `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
@@ -131,8 +132,8 @@ python3 tools/xlsx_to_data.py            # or: python3 tools/xlsx_to_data.py oth
 
 The script reads tabs by their header text, so adding rows (body parts,
 positions, questions) or columns (actions, modifiers) works without code
-changes. It overwrites `actions`, `bodyParts`, `questions` and `sex`, and keeps
-`players`, `settings` and `stakes` from the existing `data/game-data.js`. If you add a
+changes. It overwrites `actions`, `bodyParts`, `cardModifiers`, `questions` and `sex`, and keeps
+`players`, `settings`, `drinks` and `stakes` from the existing `data/game-data.js`. If you add a
 **Game Stakes** tab (one stake per row in column A, header in row 1), it will be used for `stakes`.
 
 ### Checking the rules
@@ -150,6 +151,16 @@ question rate, position weights) and prints the average move per level.
   The drawer performs the action on their partner, so column B is matched against
   the *partner's* gender: Spencer draws `MF` and `F` rows (Becca's body), Becca
   draws `MF` and `M` rows (Spencer's body). The min/max time rows are rows 26–27 ("Short Time" / "Long Time"), below a blank row 25.
+- **Card add-ons (Actions rows 29–34):** column A is a tile range ("Squares 10-20", "Squares 21-30",
+  "Squares 30+"), column B the add-on, and an `X` under an action means the add-on goes with that action.
+  - Ranges are **tile numbers as printed on the board** (START is 1), inclusive, checked against the
+    tile the drawer stands on when drawing. They aren't scaled to the board's length, so on 25–29 tile
+    boards the 30+ add-ons never come up. Tile 30 is in both "21-30" and "30+", so all four can apply there.
+  - Each add-on covering the tile has a 20% chance, decided by **one** roll per card so a card never gets
+    two (tiles 10–20: 20% eye contact, 20% kissing their neck, 60% none). If the rolled add-on has no
+    `X` for the card's action, the card simply has no add-on (it isn't rerolled).
+  - Only foreplay cards drawn on the board get add-ons: not questions, drinking cards or Quick Roll.
+  - Compatibility is by action only; the sheet has no body-part column for add-ons.
 - **Level Matrix:** gives the level for each card. Every `X` in Actions has a level, so no defaults were needed
   (the script warns if one is missing and uses 1). Levels present without an `X` are ignored.
 - **Spaces moved:** uniform within the level's range in `settings.moveRanges` (table above).

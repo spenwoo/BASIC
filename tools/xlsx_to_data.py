@@ -13,6 +13,9 @@ picked up automatically as long as the layout stays the same:
   Actions       A = body part, B = who (MF / M / F), C.. = one column per action,
                 "X" marks an allowed combo. Rows whose column A starts with
                 "Short Time" / "Long Time" hold min / max seconds per action.
+                Rows whose column A is "Squares 10-20" / "Squares 30+" (tile
+                numbers, inclusive) are card modifiers: B = modifier text,
+                "X" under an action = the modifier can go with that action.
   Level Matrix  Same body parts x actions grid, each cell a level number.
   Questions     Column A, one question per row (row 1 is the header).
   Positions     A = position, header row = modifiers, column "Chance" = position
@@ -24,6 +27,7 @@ Players, settings and the Drinking Mode cards ("drinks") are always kept from
 the existing data/game-data.js.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -43,6 +47,8 @@ DEFAULT_PLAYERS = [
 DEFAULT_SETTINGS = {
     "questionChance": 0.10,
     "questionMove": 2,
+    # Chance of each card modifier whose tile range covers the drawer's tile (at most one per card).
+    "cardModifierChance": 0.20,
     # Draw odds while Drinking Mode is on (normalised if they don't add up to 1).
     "drinkingModeOdds": {"drink": 0.40, "question": 0.06, "action": 0.54},
     "minTiles": 25,
@@ -115,6 +121,9 @@ def load_existing():
     return json.loads(src[start:end])
 
 
+SQUARES = re.compile(r"^squares?\s+(\d+)\s*(?:(?:-|–|to)\s*(\d+)|(\+))\s*$", re.I)
+
+
 def read_actions(wb, warnings):
     ws = wb["Actions"]
     lv = wb["Level Matrix"]
@@ -124,6 +133,7 @@ def read_actions(wb, warnings):
 
     mins, maxs = {}, {}
     body_parts = []
+    modifiers = []
     for r in range(2, ws.max_row + 1):
         label = text(ws.cell(r, 1).value)
         if not label:
@@ -133,6 +143,24 @@ def read_actions(wb, warnings):
             target = mins if low.startswith("short") else maxs
             for name, c in action_cols.items():
                 target[name] = num(ws.cell(r, c).value)
+            continue
+        squares = SQUARES.match(label)
+        if squares:
+            mod = text(ws.cell(r, 2).value)
+            if not mod:
+                warnings.append(f"Actions!B{r}: modifier row '{label}' has no text, skipped")
+                continue
+            lo = int(squares.group(1))
+            hi = None if squares.group(3) else int(squares.group(2))
+            if hi is not None and hi < lo:
+                lo, hi = hi, lo
+            allowed = [name for name, c in action_cols.items() if text(ws.cell(r, c).value).upper() == "X"]
+            if not allowed:
+                warnings.append(f"Actions!{label}: modifier '{mod}' has no X under any action, so it never applies")
+            modifiers.append({"text": mod, "minTile": lo, "maxTile": hi, "actions": allowed})
+            continue
+        if low.startswith("square"):
+            warnings.append(f"Actions!A{r}: couldn't read the tile range in '{label}' (use e.g. 'Squares 10-20' or 'Squares 30+'), skipped")
             continue
         who = text(ws.cell(r, 2).value).upper() or "MF"
         if who not in ("MF", "M", "F"):
@@ -161,7 +189,7 @@ def read_actions(wb, warnings):
         if lo > hi:
             lo, hi = hi, lo
         actions.append({"name": name, "minSeconds": clean_num(lo), "maxSeconds": clean_num(hi)})
-    return actions, body_parts
+    return actions, body_parts, modifiers
 
 
 def read_column_a(ws):
@@ -208,7 +236,7 @@ def main():
     existing = load_existing()
     warnings = []
 
-    actions, body_parts = read_actions(wb, warnings)
+    actions, body_parts, card_modifiers = read_actions(wb, warnings)
     stakes = read_column_a(wb["Game Stakes"]) if "Game Stakes" in wb.sheetnames else existing.get("stakes", DEFAULT_STAKES)
 
     data = {
@@ -216,6 +244,7 @@ def main():
         "settings": {**DEFAULT_SETTINGS, **{k: v for k, v in existing.get("settings", {}).items() if k not in ("ladders", "chutes")}},
         "actions": actions,
         "bodyParts": body_parts,
+        "cardModifiers": card_modifiers,
         "questions": read_column_a(wb["Questions"]),
         "drinks": existing.get("drinks", DEFAULT_DRINKS),
         "sex": read_positions(wb, warnings),
@@ -234,7 +263,7 @@ def main():
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(body_parts)} body parts, {len(actions)} actions, "
           f"{cells} foreplay cards, {len(data['questions'])} questions, "
           f"{len(data['sex']['positions'])} positions x {len(data['sex']['modifiers'])} modifiers, "
-          f"{len(stakes)} stakes, {len(data['drinks'])} drinking cards")
+          f"{len(card_modifiers)} card modifiers, {len(stakes)} stakes, {len(data['drinks'])} drinking cards")
     for w in warnings:
         print("WARNING:", w)
 
