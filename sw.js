@@ -1,5 +1,5 @@
 /* Caches the app shell so it keeps working with no connection after the first visit. */
-const CACHE = "bsic-v3";
+const CACHE = "bsic-v4";
 const FILES = [
   "./", "index.html", "css/style.css", "data/game-data.js",
   "js/logic.js", "js/audio.js", "js/settings.js", "js/howto.js", "js/app.js",
@@ -7,7 +7,9 @@ const FILES = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -16,10 +18,11 @@ self.addEventListener("activate", (e) => {
 });
 
 // Network first so edits to data/game-data.js show up on the next load; cache when offline.
+// "no-cache" revalidates with the server, so the host's HTTP caching can't serve stale files.
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request.url, { cache: "no-cache" })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));

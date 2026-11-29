@@ -429,3 +429,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .reel-item.hit { animation: pop 0.4s cubic-bezier(.2,.9,.3,1.5); text-shadow: 0 0 12px #fff; }
 .reels.two .reel-item { white-space: normal; padding: 0 6px; }
 .reels.two .reel-item span { font-size: 0.9rem; line-height: 1.1; }
+.btn.small-btn { padding: 8px 16px; font-size: 0.95rem; flex: none; }

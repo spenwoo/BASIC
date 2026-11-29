@@ -55,7 +55,6 @@
     const nav = e.target.closest("[data-nav]");
     if (nav) show(nav.dataset.nav);
   });
-  document.addEventListener("pointerdown", () => Sound.unlock(), { once: true });
 
   /* ---------- menu ---------- */
 
@@ -286,11 +285,31 @@
       <p class="kicker">Settings</p>
       <div class="settings-list">
         ${toggleRow("set-sound", "Sound", !Sound.isMuted())}
+        <div class="setting test-sound">
+          <span class="setting-text">
+            <span class="setting-label">Test sound</span>
+            <span class="setting-note" id="sound-status"></span>
+          </span>
+          <button class="btn btn-blue small-btn" id="btn-test-sound">Play</button>
+        </div>
         ${toggleRow("set-awake", "Keep screen awake", wl.available && Settings.get("keepAwake"), { disabled: !wl.available, note: esc(wl.note) })}
         ${toggleRow("set-drink", "Drinking Mode", Settings.get("drinkingMode"), { badge: "Coming soon", note: "Saved for later. It doesn't change the game yet." })}
       </div>
       <div class="modal-buttons"><button class="btn btn-primary" id="m-done">${onBack ? "Back" : "Done"}</button></div>`);
-    $("set-sound").onchange = (e) => { if (e.target.checked === Sound.isMuted()) Sound.toggleMute(); renderMenu(); };
+    const showStatus = () => {
+      const st = Sound.status();
+      $("sound-status").textContent = !st.supported ? "This browser has no Web Audio support."
+        : Sound.isMuted() ? "Sound is off. Turn it on above to hear the game."
+        : `Audio ${st.state === "running" ? "ready" : st.state}. Plays the timer-end chime.${st.isIOS ? " If you hear nothing, turn the volume up." : ""}`;
+    };
+    showStatus();
+    $("set-sound").onchange = (e) => { if (e.target.checked === Sound.isMuted()) Sound.toggleMute(); renderMenu(); showStatus(); };
+    $("btn-test-sound").onclick = () => {
+      Sound.unlock();
+      if (Sound.isMuted()) return showStatus();
+      Sound.done();
+      setTimeout(showStatus, 300);
+    };
     $("set-awake").onchange = (e) => Settings.set("keepAwake", e.target.checked);
     $("set-drink").onchange = (e) => Settings.set("drinkingMode", e.target.checked);
     $("m-done").onclick = () => { closeModal(); if (onBack) onBack(); };
@@ -701,7 +720,14 @@
     link.rel = "manifest";
     link.href = "manifest.webmanifest";
     document.head.appendChild(link);
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    if ("serviceWorker" in navigator) {
+      const updating = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        // A new version took over; show it now unless that would interrupt a game.
+        if (updating && $("screen-menu").classList.contains("active") && !$("modal").classList.contains("open")) location.reload();
+      });
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
   }
 
   window.addEventListener("resize", () => { if (game && $("screen-game").classList.contains("active")) placePieces(false); });

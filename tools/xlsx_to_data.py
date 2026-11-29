@@ -56,16 +56,15 @@ DEFAULT_SETTINGS = {
                    "6": [4, 6], "7": [4, 6], "8": [5, 6], "9": [5, 6]},
 }
 DEFAULT_STAKES = [
-    "Loser gives the winner a 10-minute massage, anywhere the winner chooses.",
-    "Loser undresses the winner, slowly.",
-    "Winner gets one 'yes': the loser agrees to one (reasonable) request tonight.",
-    "Loser makes the winner breakfast in bed tomorrow.",
-    "Winner picks the music and the lighting for tonight.",
-    "Loser wears an outfit of the winner's choice on the next date night.",
-    "Loser is the winner's personal servant for 30 minutes.",
-    "Winner plans the next date night, loser pays.",
-    "Loser sends the winner a flirty text every day this week.",
-    "Winner gets a back scratch every night this week.",
+    "The loser takes Alonzo walking duties for the next walk",
+    "The loser must go out and get a sweet treat for both partners",
+    "The winner gets one 10 minute scalp massage anytime over the next week",
+    "The loser has laundry duty for the next week",
+    "The winner gets to choose the restaurant for the next dinner out or order in",
+    "The loser goes and picks out a bottle of wine for both players to share",
+    "The loser is on trash duty for the next week",
+    "The winner picks the next movie that the players watch",
+    "The winner gets one 15 minute foot rub anytime over the next week",
 ]
 
 
