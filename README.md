@@ -77,7 +77,10 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
     **secure context** (https or localhost) and a supporting browser (iOS 16.4+, recent Chrome/Firefox on Android);
     otherwise it is shown disabled with the reason. Desktop browsers show it disabled. Separately, the
     screen is always kept awake while a card timer runs, where supported.
-  - **Drinking Mode** (coming soon): the toggle is saved but doesn't change the game yet.
+  - **Drinking Mode**: each draw is a drinking card 40% of the time, a question 6% and a
+    foreplay card 54% (normally 10% questions, 90% foreplay). A drinking card (for example
+    "Give two drinks") has no timer and moves nobody: tap **Done** and it's the partner's turn.
+    How to Play describes it while it's on.
   - **Test sound** plays the timer-end chime and shows whether audio is ready.
 
 ### Sound on phones
@@ -98,10 +101,11 @@ Reload the page after editing.
 | Key | What it is |
 | --- | --- |
 | `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
-| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
+| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
 | `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
 | `questions` | List of question strings. |
+| `drinks` | Drinking Mode cards; each is equally likely. Not in the spreadsheet, so the converter keeps this list. |
 | `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
 | `stakes` | List of stake strings; one is rolled at the start of each game, each with equal chance. |
 

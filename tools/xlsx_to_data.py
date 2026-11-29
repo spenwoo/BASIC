@@ -20,7 +20,8 @@ picked up automatically as long as the layout stays the same:
   Game Stakes   (optional) Column A, one stake per row. If the tab is missing,
                 the stakes already in data/game-data.js are kept.
 
-Players and settings are always kept from the existing data/game-data.js.
+Players, settings and the Drinking Mode cards ("drinks") are always kept from
+the existing data/game-data.js.
 """
 import json
 import sys
@@ -42,6 +43,8 @@ DEFAULT_PLAYERS = [
 DEFAULT_SETTINGS = {
     "questionChance": 0.10,
     "questionMove": 2,
+    # Draw odds while Drinking Mode is on (normalised if they don't add up to 1).
+    "drinkingModeOdds": {"drink": 0.40, "question": 0.06, "action": 0.54},
     "minTiles": 25,
     "maxTiles": 35,
     # Each board gets a random number of ladders and of chutes in these ranges.
@@ -65,6 +68,15 @@ DEFAULT_STAKES = [
     "The loser is on trash duty for the next week",
     "The winner picks the next movie that the players watch",
     "The winner gets one 15 minute foot rub anytime over the next week",
+]
+
+DEFAULT_DRINKS = [
+    "Take one drink",
+    "Take two drinks",
+    "Give one drink",
+    "Give two drinks",
+    "Everyone drinks",
+    "Everyone drinks twice",
 ]
 
 
@@ -205,6 +217,7 @@ def main():
         "actions": actions,
         "bodyParts": body_parts,
         "questions": read_column_a(wb["Questions"]),
+        "drinks": existing.get("drinks", DEFAULT_DRINKS),
         "sex": read_positions(wb, warnings),
         "stakes": stakes,
     }
@@ -221,7 +234,7 @@ def main():
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(body_parts)} body parts, {len(actions)} actions, "
           f"{cells} foreplay cards, {len(data['questions'])} questions, "
           f"{len(data['sex']['positions'])} positions x {len(data['sex']['modifiers'])} modifiers, "
-          f"{len(stakes)} stakes")
+          f"{len(stakes)} stakes, {len(data['drinks'])} drinking cards")
     for w in warnings:
         print("WARNING:", w)
 

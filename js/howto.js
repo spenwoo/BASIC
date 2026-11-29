@@ -11,11 +11,13 @@
 
   const range = (min, max, fixed) => (min != null && max != null ? (min === max ? `${min}` : `${min}–${max}`) : `${fixed ?? 2}`);
 
-  function html(D, L) {
+  function html(D, L, opts) {
     const s = D.settings;
+    const drinking = !!(opts && opts.drinking);
+    const odds = L.drawOdds(D, drinking);
+    const p100 = (x) => Math.round(x * 100);
     const [a, b] = D.players;
     const partner = (p) => D.players.find((x) => x.id !== p.id);
-    const qPct = Math.round(s.questionChance * 100);
     const step = s.timeRoundTo || 10;
     const roundTime = (t) => Math.max(step, Math.round(t / step) * step);
     const minT = roundTime(Math.min(...D.actions.map((x) => x.minSeconds)));
@@ -59,8 +61,9 @@
 
       <section class="htp-card">
         <h3>Your turn: draw a card</h3>
-        <p>Tap the deck. <b>${100 - qPct}%</b> of draws are foreplay cards and <b>${qPct}%</b> are question cards.
-        The drawer always acts <i>on their partner</i>:</p>
+        <p>Tap the deck. <b>${p100(odds.action)}%</b> of draws are foreplay cards and <b>${p100(odds.question)}%</b> are question cards${
+          drinking ? `, and <b>${p100(odds.drink)}%</b> are <span class="drink-t">drinking cards</span> (Drinking Mode is on)` : ""}.
+        On foreplay cards the drawer always acts <i>on their partner</i>:</p>
         <ul>${cardLine(a)}${cardLine(b)}</ul>
       </section>
 
@@ -79,6 +82,14 @@
         <b>We're both done · move on</b>. The drawer moves <b>${s.questionMove} spaces</b>.</p>
       </section>
 
+${drinking ? `
+      <section class="htp-card drink">
+        <h3>Drinking cards</h3>
+        <p>Drinking Mode is on in Settings. A drinking card has no timer and nobody moves: do what it says, tap <b>Done</b>,
+        and it's your partner's turn. Each of these is equally likely:</p>
+        <div class="htp-chips">${D.drinks.map((d) => `<span class="htp-chip">${esc(d)}</span>`).join("")}</div>
+      </section>
+` : ""}
       <section class="htp-card">
         <h3>How far you move</h3>
         <p>Every foreplay card has a hidden level (it isn't shown on the card). Hotter cards have higher levels and move you further,
