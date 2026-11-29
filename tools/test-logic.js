@@ -9,17 +9,28 @@ const src = fs.readFileSync(path.join(__dirname, "..", "data", "game-data.js"), 
 const D = JSON.parse(src.slice(src.indexOf("window.GAME_DATA =") + 18, src.lastIndexOf("}") + 1));
 const [M, F] = [D.players.find((p) => p.gender === "M"), D.players.find((p) => p.gender === "F")];
 
-// Boards: tile count in range, exactly 2 ladders + 2 chutes, valid directions, no shared endpoints.
-for (let i = 0; i < 2000; i++) {
+// Boards: tile count in range, ladder/chute counts each within their own range (and every count
+// in the range occurs), valid directions, no shared endpoints.
+const seen = { ladder: new Set(), chute: new Set() };
+for (let i = 0; i < 3000; i++) {
   const b = L.generateBoard(D.settings, 5);
   assert(b.tiles >= D.settings.minTiles && b.tiles <= D.settings.maxTiles);
-  assert.strictEqual(b.jumps.filter((j) => j.kind === "ladder").length, 2);
-  assert.strictEqual(b.jumps.filter((j) => j.kind === "chute").length, 2);
+  const nl = b.jumps.filter((j) => j.kind === "ladder").length;
+  const nc = b.jumps.filter((j) => j.kind === "chute").length;
+  assert(nl >= D.settings.minLadders && nl <= D.settings.maxLadders, `ladders ${nl}`);
+  assert(nc >= D.settings.minChutes && nc <= D.settings.maxChutes, `chutes ${nc}`);
+  seen.ladder.add(nl); seen.chute.add(nc);
   const ends = new Set();
   for (const j of b.jumps) {
     assert(j.kind === "ladder" ? j.to > j.from : j.to < j.from);
     for (const t of [j.from, j.to]) { assert(t > 1 && t < b.tiles); assert(!ends.has(t)); ends.add(t); }
   }
+}
+assert.strictEqual(seen.ladder.size, D.settings.maxLadders - D.settings.minLadders + 1);
+assert.strictEqual(seen.chute.size, D.settings.maxChutes - D.settings.minChutes + 1);
+// The busiest board fits even at the smallest tile count.
+for (let i = 0; i < 300; i++) {
+  L.generateBoard({ ...D.settings, maxTiles: D.settings.minTiles }, 5, { ladders: D.settings.maxLadders, chutes: D.settings.maxChutes });
 }
 
 // Gender filter and card fields.

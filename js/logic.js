@@ -120,21 +120,48 @@
 
   function rollStake(data) { return pick(data.stakes); }
 
-  /**
-   * Board of n tiles (1 = start, n = finish) with exactly `ladders` ladders
-   * (go up) and `chutes` chutes (go down). Every jump spans at least one
-   * board row, and no tile is the endpoint of more than one jump.
-   */
   function segmentsCross(a, b, c, d) {
     const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
     return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
   }
 
-  function generateBoard(settings, cols) {
+  function pointSegmentDist(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  }
+
+  function segmentGap(a, b, c, d) {
+    if (segmentsCross(a, b, c, d)) return 0;
+    return Math.min(pointSegmentDist(a, c, d), pointSegmentDist(b, c, d), pointSegmentDist(c, a, b), pointSegmentDist(d, a, b));
+  }
+
+  /** How many ladders and chutes a new board gets: each independently random in its min..max. */
+  function jumpCounts(settings) {
+    const range = (min, max, fixed) => (min != null && max != null ? randInt(min, max) : fixed ?? 2);
+    return {
+      ladders: range(settings.minLadders, settings.maxLadders, settings.ladders),
+      chutes: range(settings.minChutes, settings.maxChutes, settings.chutes),
+    };
+  }
+
+  // Minimum distance (board units) between any two jumps, so they never touch or overlap.
+  const MIN_JUMP_GAP = 50;
+
+  /**
+   * Board of n tiles (1 = start, n = finish) with the given numbers of ladders
+   * (go up) and chutes (go down). Jumps never cross or run close together, and
+   * no tile is the endpoint of more than one jump.
+   */
+  function generateBoard(settings, cols, counts) {
     cols = cols || 5;
-    const ladders = settings.ladders ?? 2;
-    const chutes = settings.chutes ?? 2;
-    for (let attempt = 0; attempt < 500; attempt++) {
+    const { ladders, chutes } = counts || jumpCounts(settings);
+    const kinds = [];
+    for (let i = 0; i < Math.max(ladders, chutes); i++) {
+      if (i < ladders) kinds.push("ladder");
+      if (i < chutes) kinds.push("chute");
+    }
+    for (let attempt = 0; attempt < 1000; attempt++) {
       const n = randInt(settings.minTiles, settings.maxTiles);
       const board = { tiles: n, cols, jumps: [] };
       const used = new Set([1, n]);
@@ -146,7 +173,7 @@
         const a = center(from), b = center(to);
         const rows = Math.abs(a.y - b.y) / GEOM.rowGap;
         if (rows < 1 || rows > 2 || Math.abs(a.x - b.x) !== GEOM.spacing) return false;
-        return board.jumps.every((j) => !segmentsCross(a, b, center(j.from), center(j.to)));
+        return board.jumps.every((j) => segmentGap(a, b, center(j.from), center(j.to)) >= MIN_JUMP_GAP);
       };
       const tryAdd = (kind) => {
         const options = [];
@@ -163,12 +190,9 @@
         board.jumps.push({ kind, from, to });
         return true;
       };
-      let ok = true;
-      for (let i = 0; i < ladders && ok; i++) ok = tryAdd("ladder");
-      for (let i = 0; i < chutes && ok; i++) ok = tryAdd("chute");
-      if (ok) return board;
+      if (kinds.every(tryAdd)) return board;
     }
-    throw new Error("Could not generate a board with these settings");
+    throw new Error(`Could not fit ${ladders} ladders and ${chutes} chutes on a board with these settings`);
   }
 
   /** Apply a move. Returns the path of tiles visited, final tile, any jump taken, and whether the player won. */
@@ -221,7 +245,7 @@
 
   const api = {
     setRandom, randInt, pick, weightedPick, foreplayCells, randomSeconds, moveForLevel, partnerOf,
-    cardKey, drawCard, quickForeplay, rollSex, rollStake, generateBoard, applyMove, tileCenter, boardSize, trackPath, GEOM,
+    cardKey, drawCard, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;

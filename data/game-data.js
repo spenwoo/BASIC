@@ -21,8 +21,10 @@ window.GAME_DATA = {
     "questionMove": 2,
     "minTiles": 25,
     "maxTiles": 35,
-    "ladders": 2,
-    "chutes": 2,
+    "minLadders": 2,
+    "maxLadders": 4,
+    "minChutes": 2,
+    "maxChutes": 4,
     "timeRoundTo": 10,
     "countdownSeconds": 3,
     "moveRanges": {

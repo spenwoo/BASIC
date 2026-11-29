@@ -44,8 +44,11 @@ DEFAULT_SETTINGS = {
     "questionMove": 2,
     "minTiles": 25,
     "maxTiles": 35,
-    "ladders": 2,
-    "chutes": 2,
+    # Each board gets a random number of ladders and of chutes in these ranges.
+    "minLadders": 2,
+    "maxLadders": 4,
+    "minChutes": 2,
+    "maxChutes": 4,
     "timeRoundTo": 10,
     "countdownSeconds": 3,
     # Spaces moved per card level: [min, max] inclusive, picked uniformly.
@@ -199,7 +202,7 @@ def main():
 
     data = {
         "players": existing.get("players", DEFAULT_PLAYERS),
-        "settings": {**DEFAULT_SETTINGS, **existing.get("settings", {})},
+        "settings": {**DEFAULT_SETTINGS, **{k: v for k, v in existing.get("settings", {}).items() if k not in ("ladders", "chutes")}},
         "actions": actions,
         "bodyParts": body_parts,
         "questions": read_column_a(wb["Questions"]),
