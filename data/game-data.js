@@ -19,6 +19,11 @@ window.GAME_DATA = {
   "settings": {
     "questionChance": 0.1,
     "questionMove": 2,
+    "drinkingModeOdds": {
+      "drink": 0.4,
+      "question": 0.06,
+      "action": 0.54
+    },
     "minTiles": 25,
     "maxTiles": 35,
     "minLadders": 2,
@@ -517,6 +522,14 @@ window.GAME_DATA = {
     "Are there any toys or objects that you have never tried that you would like to?",
     "When do you typically feel the most attractive?",
     "What is a small thing your partner does that really does it for you?"
+  ],
+  "drinks": [
+    "Take one drink",
+    "Take two drinks",
+    "Give one drink",
+    "Give two drinks",
+    "Everyone drinks",
+    "Everyone drinks twice"
   ],
   "sex": {
     "positions": [

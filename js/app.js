@@ -259,7 +259,7 @@
   let howtoReturn = "menu";
   function openHowTo(from) {
     howtoReturn = from;
-    $("howto-body").innerHTML = HowTo.html(D, L);
+    $("howto-body").innerHTML = HowTo.html(D, L, { drinking: Settings.get("drinkingMode") });
     show("howto");
     $("howto-body").scrollTop = 0;
   }
@@ -279,6 +279,11 @@
     </label>`;
   }
 
+  function drinkNote() {
+    const o = L.drawOdds(D, true);
+    return `${Math.round(o.drink * 100)}% of draws become drinking cards. Takes effect on the next draw.`;
+  }
+
   function openSettings(onBack) {
     const wl = Settings.wakeLockStatus();
     modal(`
@@ -293,7 +298,7 @@
           <button class="btn btn-blue small-btn" id="btn-test-sound">Play</button>
         </div>
         ${toggleRow("set-awake", "Keep screen awake", wl.available && Settings.get("keepAwake"), { disabled: !wl.available, note: esc(wl.note) })}
-        ${toggleRow("set-drink", "Drinking Mode", Settings.get("drinkingMode"), { badge: "Coming soon", note: "Saved for later. It doesn't change the game yet." })}
+        ${toggleRow("set-drink", "Drinking Mode", Settings.get("drinkingMode"), { note: drinkNote() })}
       </div>
       <div class="modal-buttons"><button class="btn btn-primary" id="m-done">${onBack ? "Back" : "Done"}</button></div>`);
     const showStatus = () => {
@@ -468,13 +473,22 @@
     if (busy || !game || game.winner) return;
     busy = true;
     const p = current();
-    const card = L.drawCard(D, p, game.recent);
+    const card = L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode") });
     game.recent = [...game.recent, L.cardKey(card)].slice(-30);
     Sound.draw();
     openCard(card, { quick: false, drawer: p });
   });
 
   function cardFrontHTML(card, opts) {
+    if (card.type === "drink") {
+      const d = opts.drawer;
+      return `
+        <p class="kicker drink-kicker">Drinking Mode</p>
+        <div class="drink-glass" aria-hidden="true"><span></span></div>
+        <p class="card-who"><b style="color:${d.color}">${esc(d.name)}</b> drew it</p>
+        <p class="card-drink">${esc(card.text)}</p>
+        <div class="card-meta"><span class="chip drink">No move</span></div>`;
+    }
     if (card.type === "question") {
       const d = opts.drawer;
       return `
@@ -508,12 +522,18 @@
     $("timer-stage").hidden = true;
     const front = $("card-front");
     front.innerHTML = cardFrontHTML(card, opts);
-    front.style.setProperty("--c", card.type === "question" ? "#b44dff" : partnerOf(playerById(card.receiverId)).color);
+    const cardColor = { question: "#b44dff", drink: "#ffb020" }[card.type];
+    front.style.setProperty("--c", cardColor || partnerOf(playerById(card.receiverId)).color);
+    front.classList.toggle("drink", card.type === "drink");
 
     const actions = $("card-actions");
-    actions.classList.toggle("bottom", card.type === "question");
-    $("card-stage").classList.toggle("question", card.type === "question");
-    if (card.type === "question") {
+    const untimed = card.type === "question" || card.type === "drink";
+    actions.classList.toggle("bottom", untimed);
+    $("card-stage").classList.toggle("question", untimed);
+    if (card.type === "drink") {
+      actions.innerHTML = `<button class="btn btn-drink big" id="btn-ready">Done</button>`;
+      $("btn-ready").onclick = () => finishCard(card, opts);
+    } else if (card.type === "question") {
       actions.innerHTML = `<button class="btn btn-primary big" id="btn-ready">We're both done · move on</button>`;
       $("btn-ready").onclick = () => finishCard(card, opts);
     } else {
@@ -615,7 +635,8 @@
   async function finishCard(card, opts) {
     closeCard();
     if (opts.quick) return;
-    await movePlayer(current(), card.move);
+    if (card.move) await movePlayer(current(), card.move);
+    else endTurn();
   }
 
   /* ---------- movement + turns ---------- */
@@ -639,8 +660,12 @@
       await sleep(900);
       $("piece-" + p.id).classList.remove("jumping");
     }
+    if (res.won) { game.turns++; return win(p); }
+    endTurn();
+  }
+
+  function endTurn() {
     game.turns++;
-    if (res.won) return win(p);
     game.turn = (game.turn + 1) % game.order.length;
     saveGame();
     renderTurn();

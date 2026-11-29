@@ -59,18 +59,35 @@
   }
 
   function cardKey(card) {
+    if (card.type === "drink") return "D:" + card.text;
     return card.type === "question" ? "Q:" + card.text : "A:" + card.action + "|" + card.part;
+  }
+
+  /**
+   * Chance of each card type per draw. Off: questionChance, the rest actions.
+   * Drinking Mode: settings.drinkingModeOdds, normalised to sum to 1.
+   */
+  function drawOdds(data, drinking) {
+    const s = data.settings;
+    const o = s.drinkingModeOdds;
+    if (!drinking || !o || !(data.drinks || []).length) return { drink: 0, question: s.questionChance, action: 1 - s.questionChance };
+    const total = (o.drink || 0) + (o.question || 0) + (o.action || 0) || 1;
+    return { drink: (o.drink || 0) / total, question: (o.question || 0) / total, action: (o.action || 0) / total };
   }
 
   /**
    * Draw a card for the given player. Action cards are things the drawer does to
    * their partner, so they are filtered by the partner's gender. `recent` is a
-   * list of recent card keys to avoid repeats.
+   * list of recent card keys to avoid repeats. With opts.drinking, some draws are
+   * drinking cards (every value equally likely, no move, no timer).
    */
-  function drawCard(data, player, recent) {
+  function drawCard(data, player, recent, opts) {
     const s = data.settings;
     recent = recent || [];
-    if (data.questions.length && rand() < s.questionChance) {
+    const odds = drawOdds(data, opts && opts.drinking);
+    const r = rand();
+    if (r < odds.drink) return { type: "drink", text: pick(data.drinks), move: 0 };
+    if (data.questions.length && r < odds.drink + odds.question) {
       const fresh = data.questions.filter((q) => !recent.includes("Q:" + q));
       const text = pick(fresh.length ? fresh : data.questions);
       return { type: "question", text, level: 1, move: s.questionMove };
@@ -245,7 +262,7 @@
 
   const api = {
     setRandom, randInt, pick, weightedPick, foreplayCells, randomSeconds, moveForLevel, partnerOf,
-    cardKey, drawCard, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
+    cardKey, drawOdds, drawCard, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;

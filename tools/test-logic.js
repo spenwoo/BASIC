@@ -69,6 +69,26 @@ for (const st of D.stakes) assert(Math.abs(stakeCounts[st] / 90000 - 1 / D.stake
 
 const qRate = tally.question / 20000;
 assert(qRate > 0.08 && qRate < 0.12, `question rate ${qRate}`);
+assert.strictEqual(tally.drink, undefined, "no drinking cards with Drinking Mode off");
+
+// Drinking Mode: odds from settings.drinkingModeOdds, drink values equally likely, no move.
+const dOdds = D.settings.drinkingModeOdds;
+assert(Math.abs(dOdds.drink + dOdds.question + dOdds.action - 1) < 1e-9);
+assert.deepStrictEqual(L.drawOdds(D, false), { drink: 0, question: D.settings.questionChance, action: 1 - D.settings.questionChance });
+const dTally = { drink: 0, question: 0, action: 0 };
+const drinkCounts = {};
+const ND = 120000;
+for (let i = 0; i < ND; i++) {
+  const c = L.drawCard(D, i % 2 ? M : F, [], { drinking: true });
+  dTally[c.type]++;
+  if (c.type !== "drink") continue;
+  assert.strictEqual(c.move, 0);
+  assert(D.drinks.includes(c.text));
+  drinkCounts[c.text] = (drinkCounts[c.text] || 0) + 1;
+}
+for (const k of ["drink", "question", "action"]) assert(Math.abs(dTally[k] / ND - dOdds[k]) < 0.01, `drinking ${k} rate ${dTally[k] / ND}`);
+assert.strictEqual(Object.keys(drinkCounts).length, D.drinks.length);
+for (const d of D.drinks) assert(Math.abs(drinkCounts[d] / dTally.drink - 1 / D.drinks.length) < 0.015, "drink odds " + d);
 
 // Positions follow the per-cell weights (position chance x modifier chance).
 const counts = {};
@@ -85,6 +105,7 @@ assert.deepStrictEqual(L.applyMove(b, 17, 3).end, 9);
 assert.strictEqual(L.applyMove(b, 27, 6).won, true);
 
 console.log("Question rate:", (qRate * 100).toFixed(1) + "%");
+console.log("Drinking Mode rates:", Object.entries(dTally).map(([k, v]) => `${k} ${((v / ND) * 100).toFixed(1)}%`).join(", "));
 console.log("Average move by level:");
 for (const lv of Object.keys(movesByLevel).sort((a, b) => a - b)) {
   const m = movesByLevel[lv];
