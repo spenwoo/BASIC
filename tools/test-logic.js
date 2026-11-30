@@ -33,6 +33,38 @@ for (let i = 0; i < 300; i++) {
   L.generateBoard({ ...D.settings, maxTiles: D.settings.minTiles }, 5, { ladders: D.settings.maxLadders, chutes: D.settings.maxChutes });
 }
 
+// Board size 30-40: every size occurs.
+assert.strictEqual(D.settings.minTiles, 30);
+assert.strictEqual(D.settings.maxTiles, 40);
+const sizes = new Set();
+for (let i = 0; i < 3000; i++) sizes.add(L.generateBoard(D.settings, 5).tiles);
+assert.strictEqual(sizes.size, 11, "tile counts " + [...sizes].sort((x, y) => x - y));
+// Cards are drawn on tiles 1..tiles-1 (FINISH ends the game), so an add-on can come up on a board
+// when its range starts below the board's last tile: "30+" needs 31+ tiles, every other range fits all boards.
+for (const m of D.cardModifiers) {
+  const boards = [];
+  for (let n = D.settings.minTiles; n <= D.settings.maxTiles; n++) if (m.minTile <= n - 1) boards.push(n);
+  if (m.minTile >= 30) assert.deepStrictEqual(boards[0], 31, m.text);
+  else assert.strictEqual(boards.length, D.settings.maxTiles - D.settings.minTiles + 1, m.text);
+}
+for (let i = 0; i < 300; i++) {
+  L.generateBoard({ ...D.settings, minTiles: D.settings.maxTiles }, 5, { ladders: D.settings.maxLadders, chutes: D.settings.maxChutes });
+}
+
+// How to Play: data/how-to-play.js renders with every placeholder known, both modes.
+const win = {};
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "data", "how-to-play.js"), "utf8"))(win);
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "howto.js"), "utf8"))(win);
+for (const drinking of [false, true]) {
+  const h = win.HowTo.html(D, L, { drinking });
+  assert(!h.includes("htp-unknown") && !h.includes("{{"), "unknown How to Play placeholder");
+  assert(h.includes("30–40 tiles") && h.includes(`${D.settings.skipsPerGame} skips`));
+  assert.strictEqual(h.includes("Drinking cards"), drinking);
+}
+assert(win.HowTo.render("## T\nHello {{nope}} {{minTiles}}", win.HowTo.values(D, L, {})).includes('htp-unknown" title="Unknown placeholder">{{nope}}'));
+assert.strictEqual(win.HowTo.render("## A\n- one\n- two\nPara **b**", win.HowTo.values(D, L, {})),
+  '<section class="htp-card"><h3>A</h3><ul><li>one</li><li>two</li></ul><p>Para <b>b</b></p></section>');
+
 // Gender filter and card fields.
 const byName = Object.fromEntries(D.bodyParts.map((b) => [b.name, b]));
 const tally = { question: 0, action: 0 };

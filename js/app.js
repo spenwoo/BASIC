@@ -64,7 +64,8 @@
     $("btn-continue").hidden = !save;
     if (save) {
       const p = playerById(save.order[save.turn]);
-      $("continue-info").textContent = `${p.name}'s turn · ${save.turns} turns in`;
+      $("continue-info").innerHTML = `${esc(p.name)}'s turn · ${save.turns} turns in<br>Skips left: ${
+        players.map((q) => `<b style="color:${q.color}">${esc(q.name)} ${skipsLeft(q.id, save)}</b>`).join(" · ")}`;
     }
     const r = records();
     $("standings").innerHTML = players.map((p, i) =>
@@ -100,9 +101,6 @@
     enterGame();
   });
   $("btn-mute").addEventListener("click", () => { Sound.toggleMute(); renderMenu(); });
-  $("btn-reset").addEventListener("click", () => {
-    if (confirm("Reset lifetime standings to 0–0?")) { localStorage.removeItem(RECORDS_KEY); renderMenu(); }
-  });
 
   /* ---------- quick-roll reels ---------- */
 
@@ -205,6 +203,7 @@
       turns: 0,
       stake: L.rollStake(D),
       recent: [],
+      skips: Object.fromEntries(players.map((p) => [p.id, SKIPS])),
       startedAt: Date.now(),
     };
     saveGame();
@@ -224,6 +223,14 @@
   }
 
   function current() { return playerById(game.order[game.turn]); }
+
+  const SKIPS = D.settings.skipsPerGame ?? 3;
+  /** Saves from before skips existed start with the full count. */
+  function skipsLeft(id, g) {
+    g = g || game;
+    if (!g.skips) g.skips = Object.fromEntries(players.map((p) => [p.id, SKIPS]));
+    return g.skips[id] ?? SKIPS;
+  }
 
   function showStake(isStart) {
     modal(`
@@ -304,6 +311,7 @@
         </div>
         ${toggleRow("set-awake", "Keep screen awake", wl.available && Settings.get("keepAwake"), { disabled: !wl.available, note: esc(wl.note) })}
         ${toggleRow("set-drink", "Drinking Mode", Settings.get("drinkingMode"), { note: drinkNote() })}
+        <div class="setting reset" id="reset-row"></div>
       </div>
       <div class="modal-buttons"><button class="btn btn-primary" id="m-done">${onBack ? "Back" : "Done"}</button></div>`);
     const showStatus = () => {
@@ -322,6 +330,29 @@
     };
     $("set-awake").onchange = (e) => Settings.set("keepAwake", e.target.checked);
     $("set-drink").onchange = (e) => Settings.set("drinkingMode", e.target.checked);
+    const resetRow = (done) => {
+      const r = records();
+      $("reset-row").innerHTML = `
+        <span class="setting-text">
+          <span class="setting-label">Reset standings</span>
+          <span class="setting-note">${done ? "Done: standings are back to 0–0. " : ""}Lifetime standings: ${players.map((p) => `${esc(p.name)} ${r.wins[p.id]}`).join(" · ")}</span>
+        </span>
+        <button class="btn btn-red small-btn" id="btn-reset" ${r.games ? "" : "disabled"}>Reset</button>`;
+      $("reset-row").classList.remove("confirming");
+      $("btn-reset").onclick = () => {
+        $("reset-row").classList.add("confirming");
+        $("reset-row").innerHTML = `
+          <span class="setting-text"><span class="setting-label">Reset lifetime standings to 0–0?</span>
+            <span class="setting-note">This can't be undone.</span></span>
+          <span class="confirm-btns">
+            <button class="btn btn-red small-btn" id="btn-reset-yes">Reset</button>
+            <button class="btn btn-ghost small-btn" id="btn-reset-no">Cancel</button>
+          </span>`;
+        $("btn-reset-yes").onclick = () => { localStorage.removeItem(RECORDS_KEY); renderMenu(); resetRow(true); };
+        $("btn-reset-no").onclick = () => resetRow();
+      };
+    };
+    resetRow();
     $("m-done").onclick = () => { closeModal(); if (onBack) onBack(); };
   }
   $("btn-settings").addEventListener("click", () => openSettings(null));
@@ -449,7 +480,8 @@
     const p = current();
     const ti = $("turn-indicator");
     ti.style.setProperty("--c", p.color);
-    ti.innerHTML = `<span class="dot"></span>${esc(p.name)}'s turn`;
+    const left = skipsLeft(p.id);
+    ti.innerHTML = `<span class="dot"></span><span class="turn-text"><span class="turn-name">${esc(p.name)}'s turn</span><span class="turn-skips">${left} skip${left === 1 ? "" : "s"} left</span></span>`;
     ti.classList.remove("flash");
     void ti.offsetWidth;
     ti.classList.add("flash");
@@ -477,14 +509,28 @@
   $("deck").addEventListener("click", () => {
     if (busy || !game || game.winner) return;
     busy = true;
-    const p = current();
+    drawFor(current());
+  });
+
+  function drawFor(p) {
     const card = L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id] });
     game.recent = [...game.recent, L.cardKey(card)].slice(-30);
     game.pending = card;
     saveGame();
     Sound.draw();
     openCard(card, { quick: false, drawer: p });
-  });
+  }
+
+  /** Throw the open card away and draw a fresh one for the same player, same turn. */
+  function skipCard() {
+    const p = current();
+    const left = skipsLeft(p.id);
+    if (left <= 0) return;
+    game.skips[p.id] = left - 1;
+    renderTurn();
+    toast(`${p.name} skipped · ${left - 1} skip${left - 1 === 1 ? "" : "s"} left`);
+    drawFor(p);
+  }
 
   function cardFrontHTML(card, opts) {
     if (card.type === "drink") {
@@ -549,6 +595,12 @@
         ${opts.quick ? '<button class="btn btn-ghost" id="btn-card-close">Close</button>' : ""}`;
       $("btn-ready").onclick = () => runTimer(card, opts);
       if (opts.quick) $("btn-card-close").onclick = closeCard;
+    }
+    if (!opts.quick) {
+      const left = skipsLeft(opts.drawer.id);
+      actions.insertAdjacentHTML("beforeend", `<button class="btn btn-ghost skip-btn" id="btn-skip" ${left ? "" : "disabled"}>${
+        left ? `Skip · ${left} left` : "No skips left"}</button>`);
+      $("btn-skip").onclick = skipCard;
     }
 
     const c3d = $("card3d");
