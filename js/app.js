@@ -512,8 +512,9 @@
     drawFor(current());
   });
 
-  function drawFor(p) {
-    const card = L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id] });
+  function drawFor(p, lockedMove) {
+    let card = L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id] });
+    if (lockedMove != null) card = L.lockMove(card, lockedMove);
     game.recent = [...game.recent, L.cardKey(card)].slice(-30);
     game.pending = card;
     saveGame();
@@ -529,8 +530,10 @@
     game.skips[p.id] = left - 1;
     renderTurn();
     toast(`${p.name} skipped · ${left - 1} skip${left - 1 === 1 ? "" : "s"} left`);
-    drawFor(p);
+    drawFor(p, game.pending ? game.pending.move : null);
   }
+
+  const lockedChip = (card) => `<span class="chip move locked">Move: ${card.move} (locked from first card)</span>`;
 
   function cardFrontHTML(card, opts) {
     if (card.type === "drink") {
@@ -540,7 +543,7 @@
         <div class="drink-glass" aria-hidden="true"><span></span></div>
         <p class="card-who"><b style="color:${d.color}">${esc(d.name)}</b> drew it</p>
         <p class="card-drink">${esc(card.text)}</p>
-        <div class="card-meta"><span class="chip drink">No move</span></div>`;
+        <div class="card-meta">${card.moveLocked ? lockedChip(card) : '<span class="chip drink">No move</span>'}</div>`;
     }
     if (card.type === "question") {
       const d = opts.drawer;
@@ -548,7 +551,7 @@
         <p class="kicker">Question</p>
         <p class="card-who"><b style="color:${d.color}">${esc(d.name)}</b> drew it · you both answer</p>
         <p class="card-question">${esc(card.text)}</p>
-        <div class="card-meta"><span class="chip move">${esc(d.name)} +${card.move} spaces</span></div>`;
+        <div class="card-meta">${card.moveLocked ? lockedChip(card) : `<span class="chip move">${esc(d.name)} +${card.move} spaces</span>`}</div>`;
     }
     const receiver = playerById(card.receiverId);
     const giver = partnerOf(receiver);
@@ -560,7 +563,7 @@
       ${card.modifier ? `<p class="card-modifier"><span>Add-on</span>${esc(card.modifier)}</p>` : ""}
       <div class="card-meta">
         <span class="chip time">${formatTime(card.seconds)}</span>
-        ${card.move ? `<span class="chip move">+${card.move} space${card.move === 1 ? "" : "s"}</span>` : ""}
+        ${card.moveLocked ? lockedChip(card) : card.move ? `<span class="chip move">+${card.move} space${card.move === 1 ? "" : "s"}</span>` : ""}
       </div>`;
   }
 

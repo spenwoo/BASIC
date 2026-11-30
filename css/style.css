@@ -488,3 +488,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .htp-unknown { background: #ff2a6d; color: #fff; border-radius: 4px; padding: 0 4px; }
 .setting.reset.confirming { flex-direction: column; align-items: stretch; }
 .setting.reset.confirming .confirm-btns .btn { flex: 1; }
+.chip.move.locked { font-size: 0.95rem; }

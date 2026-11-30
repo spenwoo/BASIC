@@ -29,6 +29,7 @@ For question cards there is no timer: you **both** answer the question. When you
 ## Skips
 Each of you gets **{{skips}} skips** per game. Don't like your card? Tap **Skip** before its timer starts:
 the card is thrown away and you draw a new one.
+Your move stays locked to the first card you drew that turn (even a drinking card or question), so skipping never changes how far you move.
 You may see your remaining skips at the top of the board and next to Continue Game on the menu.
 
 ## Timers

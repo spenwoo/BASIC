@@ -131,6 +131,14 @@
     return card;
   }
 
+  /**
+   * A card redrawn by a skip keeps the first card's move, whatever its type
+   * (so a skipped drinking card locks 0, a skipped question locks its question move).
+   */
+  function lockMove(card, move) {
+    return { ...card, move, moveLocked: true };
+  }
+
   /** Quick-roll foreplay: any cell, with the receiving player chosen to match the row's gender. */
   function quickForeplay(data) {
     const cell = pick(foreplayCells(data, null));
@@ -285,7 +293,7 @@
 
   const api = {
     setRandom, randInt, pick, weightedPick, foreplayCells, randomSeconds, moveForLevel, partnerOf,
-    cardKey, drawOdds, modifiersForTile, rollCardModifier, drawCard, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
+    cardKey, drawOdds, modifiersForTile, rollCardModifier, drawCard, lockMove, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;
