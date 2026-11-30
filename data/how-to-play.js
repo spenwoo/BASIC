@@ -40,6 +40,7 @@ You may see your remaining skips at the top of the board and next to Continue Ga
 Further along the track, a foreplay card can come with an <span class="addon-t">add-on</span>, shown on the card.
 It depends on the tile you draw from: each add-on listed for that tile has a **{{addOnPct}}** chance,
 never more than one per card, and only with actions it fits.
+{{/if}}
 
 
 {{#if drinking}}
