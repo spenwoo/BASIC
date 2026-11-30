@@ -19,14 +19,15 @@ window.GAME_DATA = {
   "settings": {
     "questionChance": 0.1,
     "questionMove": 2,
+    "skipsPerGame": 3,
     "cardModifierChance": 0.2,
     "drinkingModeOdds": {
       "drink": 0.4,
       "question": 0.06,
       "action": 0.54
     },
-    "minTiles": 25,
-    "maxTiles": 35,
+    "minTiles": 30,
+    "maxTiles": 40,
     "minLadders": 2,
     "maxLadders": 4,
     "minChutes": 2,

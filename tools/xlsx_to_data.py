@@ -47,12 +47,14 @@ DEFAULT_PLAYERS = [
 DEFAULT_SETTINGS = {
     "questionChance": 0.10,
     "questionMove": 2,
+    # Skips each player gets per game (a skip swaps the card for a fresh draw).
+    "skipsPerGame": 3,
     # Chance of each card modifier whose tile range covers the drawer's tile (at most one per card).
     "cardModifierChance": 0.20,
     # Draw odds while Drinking Mode is on (normalised if they don't add up to 1).
     "drinkingModeOdds": {"drink": 0.40, "question": 0.06, "action": 0.54},
-    "minTiles": 25,
-    "maxTiles": 35,
+    "minTiles": 30,
+    "maxTiles": 40,
     # Each board gets a random number of ladders and of chutes in these ranges.
     "minLadders": 2,
     "maxLadders": 4,

@@ -29,9 +29,11 @@ service worker caches everything, so it keeps working with no connection, and
 you can "Add to Home Screen". `http://localhost` also counts as secure for testing
 on the computer itself. Saves, standings and settings are per browser/device.
 
-**Updates:** the app checks for a newer version each time it opens while online.
-When you change any file, bump `CACHE` in `sw.js` (for example `bsic-v4` → `bsic-v5`)
-so installed phones replace their offline copy; the new version appears on the
+**Updates:** the app loads every file fresh from the server each time it opens while
+online (and refreshes its offline copy), so edits to existing files such as
+`data/game-data.js` or `data/how-to-play.js` show up on the next open. When code
+changes or files are added, also bump `CACHE` in `sw.js` (for example `bsic-v6` → `bsic-v7`)
+so installed phones replace their whole offline copy; the new version appears on the
 next open (or reloads itself if you're on the main menu).
 
 ### Hosting on GitHub Pages
@@ -47,7 +49,7 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
 
 ## How a game works
 
-- **Start Game** picks who goes first, builds a random board (25–35 tiles on a
+- **Start Game** picks who goes first, builds a random board (30–40 tiles on a
   serpentine track with 2–4 ladders and 2–4 chutes, each count random), and rolls one **game stake**
   (tap the star to see it again).
 - On your turn tap the deck. You get either:
@@ -57,6 +59,11 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
     and your piece moves.
   - a **question card** (10%): you both answer it, then tap **We're both done ·
     move on** at the bottom. The drawer moves 2 spaces.
+- **Skips:** each player has 3 per game (`settings.skipsPerGame`). Tap **Skip** on any card
+  (foreplay, question or drinking) before its timer starts: the card is thrown away and the same
+  player draws a fresh one right away, with the normal odds (questions, drinking cards and add-ons
+  included). It's still their turn. At 0 the button is disabled. Skips left show next to the
+  player's name at the top of the board and with **Continue Game** on the menu, and are saved with the game.
 - Ladders move you up, chutes send you back. First to the FINISH tile wins (you don't need an exact roll).
 - At the end the winner's stake is shown and **Roll the finale** picks tonight's position + modifier.
 - The ☰ button saves and opens the pause menu (Resume, How to Play, Settings, Save & exit);
@@ -67,9 +74,10 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
 
 ## How to Play and Settings
 
-- **How to Play** (main menu, or ☰ in a game) explains the rules. Its numbers (tile range, ladders/chutes,
-  card odds, timer range, move ranges, stakes and position chances) are read from `data/game-data.js`,
-  so it stays accurate when the data changes.
+- **How to Play** (main menu, or ☰ in a game) explains the rules. Its wording is in
+  `data/how-to-play.js` (see [Editing How to Play](#editing-how-to-play)); its numbers (tile range,
+  ladders/chutes, card odds, timer range, move ranges, skips, stakes and position chances) are read
+  from `data/game-data.js`, so it stays accurate when the data changes.
 - **Settings** (gear icon, top-right of the menu, or ☰ → Settings in a game), saved in `localStorage`:
   - **Sound** on/off.
   - **Keep screen awake** (phones/tablets only) uses the Screen Wake Lock API and re-acquires the lock
@@ -82,6 +90,32 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
     "Give two drinks") has no timer and moves nobody: tap **Done** and it's the partner's turn.
     How to Play describes it while it's on.
   - **Test sound** plays the timer-end chime and shows whether audio is ready.
+  - **Reset standings** sets the lifetime standings back to 0–0, after a second "Reset / Cancel" confirm.
+
+### Editing How to Play
+
+All How to Play text lives in one file, **`data/how-to-play.js`**. Rewrite it however you like; no app
+code changes are needed. To edit on GitHub: open the file in the repo, click the pencil (Edit), change
+the text, then **Commit changes** to `main`. GitHub Pages republishes in a minute or two, and phones
+show the new text the next time the app is opened online.
+
+Format (also summarised at the top of the file):
+
+- `## Title` starts a new box with that title. Text up to the next `##` goes in the box.
+- `- text` is a bullet point; a blank line starts a new paragraph; `**bold**`, `*italic*`.
+  Plain HTML also works (for example `<span class="blue-t">Ladders</span>`).
+- `{{name}}` inserts a live value from `data/game-data.js`. Inside a sentence:
+  `player1`, `player2`, `minTiles`, `maxTiles`, `ladders`, `chutes` (like "2–4"), `actionPct`,
+  `questionPct`, `drinkPct` (like "54%"), `skips`, `minTime`, `maxTime`, `timeStep`, `countdownSeconds`,
+  `questionMove`, `addOnPct`, `stakeCount`, `positionCount`, `finaleModifierCount`, `drinkCount`.
+  On a line of their own (they draw a list, table or chips): `{{cardLines}}`, `{{addOnList}}`,
+  `{{drinkChips}}`, `{{moveTable}}`, `{{positionChips}}`, `{{finaleModifierChips}}`.
+  A misspelled name shows up highlighted in pink on the page, so it's easy to spot.
+- `{{#if drinking}} ... {{/if}}` is only shown while Drinking Mode is on; `{{#if addOns}} ... {{/if}}`
+  only if the sheet has card add-ons. These can wrap whole sections or part of a sentence.
+- Keep the file's first line (`` window.HOW_TO_PLAY = String.raw` ``) and last line (`` `; ``) as they are,
+  and don't type a backtick (`` ` ``) or `${` in the text; either would break the file (the page then
+  says it couldn't load). `node tools/test-logic.js` checks the file renders with no unknown names.
 
 ### Sound on phones
 
@@ -101,7 +135,7 @@ Reload the page after editing.
 | Key | What it is |
 | --- | --- |
 | `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
-| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `cardModifierChance` (0.20: the chance of each add-on that covers the drawer's tile), `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
+| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `skipsPerGame` (3), `cardModifierChance` (0.20: the chance of each add-on that covers the drawer's tile), `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
 | `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
 | `cardModifiers` | Add-ons for foreplay cards: `text`, the tile range `minTile`–`maxTile` (inclusive; `maxTile: null` = no limit), and the `actions` it can go with. |
@@ -154,8 +188,8 @@ question rate, position weights) and prints the average move per level.
 - **Card add-ons (Actions rows 29–34):** column A is a tile range ("Squares 10-20", "Squares 21-30",
   "Squares 30+"), column B the add-on, and an `X` under an action means the add-on goes with that action.
   - Ranges are **tile numbers as printed on the board** (START is 1), inclusive, checked against the
-    tile the drawer stands on when drawing. They aren't scaled to the board's length, so on 25–29 tile
-    boards the 30+ add-ons never come up. Tile 30 is in both "21-30" and "30+", so all four can apply there.
+    tile the drawer stands on when drawing. They aren't scaled to the board's length. Boards have 30–40 tiles and
+    no card is drawn on FINISH, so the 30+ add-ons come up on every board except 30-tile ones. Tile 30 is in both "21-30" and "30+", so all four can apply there.
   - Each add-on covering the tile has a 20% chance, decided by **one** roll per card so a card never gets
     two (tiles 10–20: 20% eye contact, 20% kissing their neck, 60% none). If the rolled add-on has no
     `X` for the card's action, the card simply has no add-on (it isn't rerolled).
