@@ -151,6 +151,22 @@ for (let i = 0; i < 3000; i++) {
   assert.strictEqual(L.quickForeplay(D).modifier, undefined);
 }
 
+// Skips: a redrawn card keeps the first card's move, whatever either card's type.
+for (const [first, firstMove] of [["drink", 0], ["question", D.settings.questionMove], ["action", null]]) {
+  let f;
+  do f = L.drawCard(D, M, [], { drinking: true, tile: 15 }); while (f.type !== first);
+  if (firstMove != null) assert.strictEqual(f.move, firstMove);
+  const seenTypes = new Set();
+  for (let i = 0; i < 300; i++) {
+    const r = L.lockMove(L.drawCard(D, M, [], { drinking: true, tile: 15 }), f.move);
+    seenTypes.add(r.type);
+    assert.strictEqual(r.move, f.move, `${first} first: redrawn ${r.type} moves ${r.move}`);
+    assert.strictEqual(r.moveLocked, true);
+    if (r.type === "action") assert(r.seconds >= 10, "redrawn action keeps its own timer");
+  }
+  assert.strictEqual(seenTypes.size, 3);
+}
+
 const qRate = tally.question / 20000;
 assert(qRate > 0.08 && qRate < 0.12, `question rate ${qRate}`);
 assert.strictEqual(tally.drink, undefined, "no drinking cards with Drinking Mode off");
