@@ -25,6 +25,8 @@ On foreplay cards the drawer always acts *on their partner*:
 {{cardLines}}
 For question cards there is no timer: you **both** answer the question. When you're both done, tap
 **We're both done · move on**. The drawer moves **{{questionMove}} spaces**.
+Some clit and vagina cards have a **{{untilOrgasmPct}}** chance of **Until Orgasm**: no timer, just tap **Done** when it's done.
+Either of you can draw the **69** card: you do it together, on a timer, and nobody moves.
 
 ## Skips
 Each of you gets **{{skips}} skips** per game. Don't like your card? Tap **Skip** before its timer starts:
@@ -57,6 +59,7 @@ and it's your partner's turn. Each of these is equally likely:
 
 ## Standings, saving and quick rolls
 - Every win counts toward the **lifetime standings** on the main menu. You can reset them in Settings.
+- **Came too soon** (top left in a game) ends the game early, after a Yes/No check, and {{tooSoonWinner}} wins.
 - The game saves after every turn. Use ☰ to pause, and **Continue Game** to pick it back up.
 - **Quick Roll** on the menu gives a random foreplay card (with its timer) or a random position without playing a game.
 `;

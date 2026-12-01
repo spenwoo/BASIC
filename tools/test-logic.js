@@ -76,19 +76,21 @@ for (let i = 0; i < 20000; i++) {
   if (c.type === "question") { assert.strictEqual(c.move, D.settings.questionMove); continue; }
   const partner = p === M ? F : M;
   assert.strictEqual(c.receiverId, partner.id);
+  const a = c.shared ? D.sharedCards.find((x) => x.action === c.action) : D.actions.find((x) => x.name === c.action);
+  if (c.untilOrgasm) assert.strictEqual(c.seconds, null);
+  else assert(c.seconds >= 10 && c.seconds % 10 === 0 && c.seconds >= Math.round(a.minSeconds / 10) * 10 && c.seconds <= Math.round(a.maxSeconds / 10) * 10);
+  if (c.shared) { tally.shared = (tally.shared || 0) + 1; assert.strictEqual(c.move, 0); continue; }
   assert(byName[c.part].who.includes(partner.gender), `${p.gender} drew ${c.part}, which is not for ${partner.gender}`);
   const [lo, hi] = D.settings.moveRanges[c.level];
   assert(c.move >= lo && c.move <= hi, `level ${c.level} moved ${c.move}`);
-  const a = D.actions.find((x) => x.name === c.action);
-  assert(c.seconds >= 10 && c.seconds % 10 === 0 && c.seconds >= Math.round(a.minSeconds / 10) * 10 && c.seconds <= Math.round(a.maxSeconds / 10) * 10);
   assert(c.move >= 1 && c.move <= 6);
   (movesByLevel[c.level] = movesByLevel[c.level] || []).push(c.move);
 }
 // Spencer (M) never draws M-only rows; Becca (F) never draws F-only rows.
 for (let i = 0; i < 5000; i++) {
   const s = L.drawCard(D, M, []), b = L.drawCard(D, F, []);
-  if (s.type === "action") assert.notStrictEqual(byName[s.part].who, "M");
-  if (b.type === "action") assert.notStrictEqual(byName[b.part].who, "F");
+  if (s.type === "action" && !s.shared) assert.notStrictEqual(byName[s.part].who, "M");
+  if (b.type === "action" && !b.shared) assert.notStrictEqual(byName[b.part].who, "F");
 }
 // Unlisted levels fall back to the closest listed level below.
 assert(L.moveForLevel({ settings: { moveRanges: { 1: [1, 2], 4: [3, 5] } } }, 3) <= 2);
@@ -124,9 +126,9 @@ const near = (x, y) => Math.abs((x || 0) - y) < 0.01;
 // Both tile-10-20 modifiers fit Massage: 20% each, 60% none (never two).
 let mr = modifierRates("Massage", 15, 100000);
 assert(near(mr["Do this while making eye contact"], 0.2) && near(mr["Do this while kissing their neck"], 0.2) && near(mr.none, 0.6), JSON.stringify(mr));
-// "Kissing their neck" has no X under Kiss: when rolled it's dropped, not swapped for the other one.
-mr = modifierRates("Kiss", 15, 100000);
-assert(near(mr["Do this while making eye contact"], 0.2) && near(mr.none, 0.8) && !mr["Do this while kissing their neck"], JSON.stringify(mr));
+// "Making out" has no X under Kiss: when rolled it's dropped, not swapped for the other one.
+mr = modifierRates("Kiss", 25, 100000);
+assert(near(mr["Do this while touching yourself"], 0.2) && near(mr.none, 0.8) && !mr["Do this while making out"], JSON.stringify(mr));
 // Tile 30: all four eligible, 20% each.
 mr = modifierRates("Massage", 30, 100000);
 assert(Object.keys(mr).length === 5 && near(mr.none, 0.2), JSON.stringify(mr));
@@ -162,10 +164,52 @@ for (const [first, firstMove] of [["drink", 0], ["question", D.settings.question
     seenTypes.add(r.type);
     assert.strictEqual(r.move, f.move, `${first} first: redrawn ${r.type} moves ${r.move}`);
     assert.strictEqual(r.moveLocked, true);
-    if (r.type === "action") assert(r.seconds >= 10, "redrawn action keeps its own timer");
+    if (r.type === "action" && !r.untilOrgasm) assert(r.seconds >= 10, "redrawn action keeps its own timer");
   }
   assert.strictEqual(seenTypes.size, 3);
 }
+
+// The 69 card: one more entry in each player's pool, so exactly as likely as any single foreplay card.
+for (const p of [M, F]) {
+  const partner = p === M ? F : M;
+  const pool = L.foreplayCells(D, partner.gender);
+  assert.strictEqual(pool.filter((c) => c.shared).length, D.sharedCards.length);
+  const n = 300000, got = {};
+  for (let i = 0; i < n; i++) {
+    const c = L.drawCard(D, p, []);
+    if (c.type === "action") got[c.action + "|" + c.part] = (got[c.action + "|" + c.part] || 0) + 1;
+  }
+  const actions = Object.values(got).reduce((x, y) => x + y, 0);
+  assert.strictEqual(Object.keys(got).length, pool.length, "every card in the pool comes up");
+  assert(Math.abs(got["69|Together"] / actions - 1 / pool.length) < 0.25 / pool.length, `69 for ${p.name}: ${got["69|Together"] / actions} vs ${1 / pool.length}`);
+}
+const sixtyNine = { ...D, questions: [], sharedCards: [{ ...D.sharedCards[0] }] };
+const secs69 = new Set();
+for (let i = 0; i < 4000; i++) {
+  const c = L.drawCard({ ...sixtyNine, bodyParts: [] }, M, [], { tile: 35 });
+  assert.deepStrictEqual([c.type, c.action, c.part, c.move, c.shared, c.modifier, c.untilOrgasm], ["action", "69", "Together", 0, true, undefined, undefined]);
+  secs69.add(c.seconds);
+}
+assert.deepStrictEqual([...secs69].sort((x, y) => x - y), [30, 40, 50, 60, 70, 80, 90]);
+
+// Until Orgasm: only the listed cards, its own 30% roll, independent of (and stacking with) add-ons.
+const uoKey = new Set(D.untilOrgasm.cards.map((c) => c.part + "|" + c.action));
+assert.strictEqual(D.untilOrgasm.chance, 0.3);
+const uo = { listed: 0, until: 0, both: 0, modded: 0 };
+for (let i = 0; i < 400000; i++) {
+  const c = L.drawCard(D, M, [], { tile: 35 });
+  if (c.type !== "action") continue;
+  if (!uoKey.has(c.part + "|" + c.action)) { assert.strictEqual(c.untilOrgasm, undefined, c.part + " " + c.action); continue; }
+  uo.listed++;
+  if (c.modifier) uo.modded++;
+  if (c.untilOrgasm) { uo.until++; assert.strictEqual(c.seconds, null); if (c.modifier) uo.both++; }
+}
+assert(Math.abs(uo.until / uo.listed - 0.3) < 0.03, `until orgasm rate ${uo.until / uo.listed}`);
+assert(uo.both > 0, "Until Orgasm stacks with an add-on");
+assert(Math.abs(uo.both / uo.until - uo.modded / uo.listed) < 0.05, "Until Orgasm roll is independent of the add-on roll");
+assert.strictEqual(L.rollUntilOrgasm({ ...D, untilOrgasm: { chance: 1, cards: [{ part: "Clit", action: "Lick" }] } }, { part: "Clit", action: "Lick" }), true);
+assert.strictEqual(L.rollUntilOrgasm({ ...D, untilOrgasm: { chance: 1, cards: [{ part: "Clit", action: "Lick" }] } }, { part: "Clit", action: "Kiss" }), false);
+assert.strictEqual(L.rollUntilOrgasm({ ...D, untilOrgasm: { chance: 0, cards: D.untilOrgasm.cards } }, { part: "Clit", action: "Lick" }), false);
 
 const qRate = tally.question / 20000;
 assert(qRate > 0.08 && qRate < 0.12, `question rate ${qRate}`);
@@ -204,6 +248,7 @@ assert.deepStrictEqual(L.applyMove(b, 1, 3).end, 15);
 assert.deepStrictEqual(L.applyMove(b, 17, 3).end, 9);
 assert.strictEqual(L.applyMove(b, 27, 6).won, true);
 
+console.log("69 cards in 20000 draws:", tally.shared, "· Until Orgasm on listed cards:", ((uo.until / uo.listed) * 100).toFixed(1) + "%");
 console.log("Question rate:", (qRate * 100).toFixed(1) + "%");
 console.log("Foreplay cards drawn from tile 15 with an add-on:", ((modded / actionsAt15) * 100).toFixed(1) + "%");
 console.log("Drinking Mode rates:", Object.entries(dTally).map(([k, v]) => `${k} ${((v / ND) * 100).toFixed(1)}%`).join(", "));

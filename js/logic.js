@@ -23,7 +23,10 @@
     return data.actions.find((a) => a.name === name) || { name, minSeconds: 30, maxSeconds: 60 };
   }
 
-  /** Every allowed body part x action cell whose "who" column includes the gender (or all cells if gender is null). */
+  /**
+   * Every allowed body part x action cell whose "who" column includes the gender (or all cells
+   * if gender is null), plus one entry per shared card (sharedCards), which anyone can draw.
+   */
   function foreplayCells(data, gender) {
     const cells = [];
     for (const bp of data.bodyParts) {
@@ -32,7 +35,13 @@
         cells.push({ part: bp.name, who: bp.who, action, level: bp.actions[action] });
       }
     }
+    for (const c of data.sharedCards || []) cells.push({ ...c, who: "MF", level: null, shared: true });
     return cells;
+  }
+
+  /** The cell's own time range for shared cards, otherwise its action's. */
+  function timeRange(data, cell) {
+    return cell.shared ? cell : actionByName(data, cell.action);
   }
 
   /** Random whole second count in [min, max] inclusive, rounded to the nearest `step`. */
@@ -94,6 +103,35 @@
     return m && m.actions.includes(action) ? m.text : null;
   }
 
+  /** Separate roll (untilOrgasm.chance) for the cards in untilOrgasm.cards; stacks with any add-on. */
+  function rollUntilOrgasm(data, cell) {
+    const u = data.untilOrgasm;
+    if (!u || !(u.cards || []).some((c) => c.part === cell.part && c.action === cell.action)) return false;
+    return rand() < (u.chance ?? 0.3);
+  }
+
+  /**
+   * An action card for the cell. "Until Orgasm" cards have no timer (seconds is null);
+   * shared cards move their own `move` (default 0).
+   */
+  function actionCard(data, cell, receiver, tile) {
+    const a = timeRange(data, cell);
+    const card = {
+      type: "action",
+      action: cell.action,
+      part: cell.part,
+      level: cell.level,
+      seconds: randomSeconds(a.minSeconds, a.maxSeconds, data.settings.timeRoundTo),
+      move: cell.shared ? cell.move || 0 : moveForLevel(data, cell.level),
+      receiverId: receiver.id,
+    };
+    if (cell.shared) card.shared = true;
+    const modifier = rollCardModifier(data, cell.action, tile);
+    if (modifier) card.modifier = modifier;
+    if (rollUntilOrgasm(data, cell)) { card.untilOrgasm = true; card.seconds = null; }
+    return card;
+  }
+
   /**
    * Draw a card for the given player. Action cards are things the drawer does to
    * their partner, so they are filtered by the partner's gender. `recent` is a
@@ -116,19 +154,7 @@
     const cells = foreplayCells(data, receiver.gender);
     const fresh = cells.filter((c) => !recent.includes("A:" + c.action + "|" + c.part));
     const cell = pick(fresh.length ? fresh : cells);
-    const a = actionByName(data, cell.action);
-    const card = {
-      type: "action",
-      action: cell.action,
-      part: cell.part,
-      level: cell.level,
-      seconds: randomSeconds(a.minSeconds, a.maxSeconds, s.timeRoundTo),
-      move: moveForLevel(data, cell.level),
-      receiverId: receiver.id,
-    };
-    const modifier = rollCardModifier(data, cell.action, opts && opts.tile);
-    if (modifier) card.modifier = modifier;
-    return card;
+    return actionCard(data, cell, receiver, opts && opts.tile);
   }
 
   /**
@@ -142,17 +168,11 @@
   /** Quick-roll foreplay: any cell, with the receiving player chosen to match the row's gender. */
   function quickForeplay(data) {
     const cell = pick(foreplayCells(data, null));
-    const a = actionByName(data, cell.action);
     const eligible = data.players.filter((p) => cell.who.includes(p.gender));
     const receiver = pick(eligible.length ? eligible : data.players);
-    return {
-      type: "action",
-      action: cell.action,
-      part: cell.part,
-      level: cell.level,
-      seconds: randomSeconds(a.minSeconds, a.maxSeconds, data.settings.timeRoundTo),
-      receiverId: receiver.id,
-    };
+    const card = actionCard(data, cell, receiver, null);
+    delete card.move;
+    return card;
   }
 
   /** Final position: probability of each cell = position weight x modifier weight. */
@@ -293,7 +313,7 @@
 
   const api = {
     setRandom, randInt, pick, weightedPick, foreplayCells, randomSeconds, moveForLevel, partnerOf,
-    cardKey, drawOdds, modifiersForTile, rollCardModifier, drawCard, lockMove, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
+    cardKey, drawOdds, modifiersForTile, rollCardModifier, rollUntilOrgasm, drawCard, lockMove, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;

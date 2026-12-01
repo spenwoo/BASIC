@@ -16,16 +16,21 @@ picked up automatically as long as the layout stays the same:
                 Rows whose column A is "Squares 10-20" / "Squares 30+" (tile
                 numbers, inclusive) are card modifiers: B = modifier text,
                 "X" under an action = the modifier can go with that action.
-  Level Matrix  Same body parts x actions grid, each cell a level number.
+  Level Matrix  Same body parts x actions grid, each cell a level number. A row whose
+                name is spelled slightly differently from the Actions tab (swapped
+                letters, e.g. "Perinuem" / "Perineum") is still matched, with a warning.
   Questions     Column A, one question per row (row 1 is the header).
   Positions     A = position, header row = modifiers, column "Chance" = position
                 weight, row "Chance" = modifier weight. Cell weight = product.
-  Game Stakes   (optional) Column A, one stake per row. If the tab is missing,
-                the stakes already in data/game-data.js are kept.
+  Stakes        Tab named "Stakes" or "Game Stakes": column A, one stake per row
+                (row 1 is the header), all equally likely. If there is no such
+                tab, the stakes already in data/game-data.js are kept.
 
-Players, settings and the Drinking Mode cards ("drinks") are always kept from
-the existing data/game-data.js.
+Players, settings, the Drinking Mode cards ("drinks"), the "Until Orgasm" card
+list ("untilOrgasm") and the cards either player can draw ("sharedCards") are
+always kept from the existing data/game-data.js.
 """
+import difflib
 import json
 import re
 import sys
@@ -62,6 +67,8 @@ DEFAULT_SETTINGS = {
     "maxChutes": 4,
     "timeRoundTo": 10,
     "countdownSeconds": 3,
+    # Who gets the win when "Came too soon" ends a game early (a player id).
+    "cameTooSoonWinner": "becca",
     # Spaces moved per card level: [min, max] inclusive, picked uniformly.
     "moveRanges": {"1": [1, 2], "2": [2, 3], "3": [2, 4], "4": [3, 5], "5": [4, 5],
                    "6": [4, 6], "7": [4, 6], "8": [5, 6], "9": [5, 6]},
@@ -85,6 +92,22 @@ DEFAULT_DRINKS = [
     "Give two drinks",
     "Everyone drinks",
     "Everyone drinks twice",
+]
+
+DEFAULT_UNTIL_ORGASM = {
+    "chance": 0.3,
+    "cards": [
+        {"part": "Clit", "action": "Suck"},
+        {"part": "Clit", "action": "Lick"},
+        {"part": "Clit", "action": "Use Vibrator"},
+        {"part": "Vagina", "action": "Suck"},
+        {"part": "Vagina", "action": "Lick"},
+        {"part": "Vagina", "action": "Use Vibrator"},
+    ],
+}
+
+DEFAULT_SHARED_CARDS = [
+    {"action": "69", "part": "Together", "minSeconds": 30, "maxSeconds": 90, "move": 0},
 ]
 
 
@@ -132,6 +155,22 @@ def read_actions(wb, warnings):
     action_cols = header_cols(ws, 3)
     level_cols = header_cols(lv, 2)
     level_rows = {text(lv.cell(r, 1).value): r for r in range(2, lv.max_row + 1) if text(lv.cell(r, 1).value)}
+    by_lower = {k.lower(): k for k in level_rows}
+
+    def level_row(label):
+        if label in level_rows:
+            return level_rows[label]
+        if label.lower() in by_lower:
+            return level_rows[by_lower[label.lower()]]
+        # Swapped letters or a near-identical name; never "Left Ball" for "Right Ball".
+        close = [k for k in by_lower if sorted(k) == sorted(label.lower())]
+        close = close or difflib.get_close_matches(label.lower(), list(by_lower), n=1, cutoff=0.9)
+        if close:
+            name = by_lower[close[0]]
+            warnings.append(f"Level Matrix row '{name}' used for Actions row '{label}' (spelled differently)")
+            level_rows[label] = level_rows[name]
+            return level_rows[name]
+        return None
 
     mins, maxs = {}, {}
     body_parts = []
@@ -173,8 +212,9 @@ def read_actions(wb, warnings):
             if text(ws.cell(r, c).value).upper() != "X":
                 continue
             level = None
-            if label in level_rows and name in level_cols:
-                level = num(lv.cell(level_rows[label], level_cols[name]).value)
+            row = level_row(label)
+            if row is not None and name in level_cols:
+                level = num(lv.cell(row, level_cols[name]).value)
             if level is None:
                 level = 1
                 warnings.append(f"No level for '{name} {label}' in Level Matrix, defaulting to 1")
@@ -191,6 +231,11 @@ def read_actions(wb, warnings):
         if lo > hi:
             lo, hi = hi, lo
         actions.append({"name": name, "minSeconds": clean_num(lo), "maxSeconds": clean_num(hi)})
+
+    ranges = sorted({(m["minTile"], m["maxTile"]) for m in modifiers}, key=lambda r: r[0])
+    for (lo1, hi1), (lo2, hi2) in zip(ranges, ranges[1:]):
+        if hi1 is None or hi1 >= lo2:
+            warnings.append(f"Actions: add-on rows for tiles {lo1}-{hi1 or '+'} and {lo2}-{hi2 or '+'} overlap")
     return actions, body_parts, modifiers
 
 
@@ -201,6 +246,13 @@ def read_column_a(ws):
         if v:
             out.append(v)
     return out
+
+
+def stakes_sheet(wb):
+    for name in wb.sheetnames:
+        if name.strip().lower() in ("stakes", "game stakes"):
+            return wb[name]
+    return None
 
 
 def read_positions(wb, warnings):
@@ -239,7 +291,14 @@ def main():
     warnings = []
 
     actions, body_parts, card_modifiers = read_actions(wb, warnings)
-    stakes = read_column_a(wb["Game Stakes"]) if "Game Stakes" in wb.sheetnames else existing.get("stakes", DEFAULT_STAKES)
+    sheet = stakes_sheet(wb)
+    stakes = read_column_a(sheet) if sheet else existing.get("stakes", DEFAULT_STAKES)
+    seen = set()
+    for st in stakes:
+        if st.lower() in seen:
+            warnings.append(f"Stakes: '{st}' is listed twice, so it is twice as likely")
+        seen.add(st.lower())
+    until_orgasm = existing.get("untilOrgasm", DEFAULT_UNTIL_ORGASM)
 
     data = {
         "players": existing.get("players", DEFAULT_PLAYERS),
@@ -249,6 +308,8 @@ def main():
         "cardModifiers": card_modifiers,
         "questions": read_column_a(wb["Questions"]),
         "drinks": existing.get("drinks", DEFAULT_DRINKS),
+        "untilOrgasm": until_orgasm,
+        "sharedCards": existing.get("sharedCards", DEFAULT_SHARED_CARDS),
         "sex": read_positions(wb, warnings),
         "stakes": stakes,
     }
