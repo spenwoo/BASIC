@@ -197,9 +197,9 @@ question rate, position weights) and prints the average move per level.
     `X` for the card's action, the card simply has no add-on (it isn't rerolled).
   - Only foreplay cards drawn on the board get add-ons: not questions, drinking cards or Quick Roll.
   - Compatibility is by action only; the sheet has no body-part column for add-ons.
-- **Level Matrix:** gives the level for each card. A missing level is a warning and defaults to 1 (today: Give Hickey on
-  both feet, Outer Labia and both balls, and Pinch on Perineum). The Level Matrix spells "Perenium"; rows whose names
-  differ only by swapped letters are matched, with a warning. Levels present without an `X` are ignored.
+- **Level Matrix:** gives the level for each card. A missing level is a warning and defaults to 1 (today only Pinch on
+  Perenium). Rows whose names differ from the Actions tab only by swapped letters are still matched, with a warning.
+  Levels present without an `X` are ignored.
 - **Spaces moved:** uniform within the level's range in `settings.moveRanges` (table above).
 - **Card times:** random within the action's min/max, rounded to the nearest 10 seconds (minimum 10).
 - **Questions:** level 1, flat 2 spaces, no timer.

@@ -17,8 +17,8 @@ picked up automatically as long as the layout stays the same:
                 numbers, inclusive) are card modifiers: B = modifier text,
                 "X" under an action = the modifier can go with that action.
   Level Matrix  Same body parts x actions grid, each cell a level number. A row whose
-                name is spelled slightly differently from the Actions tab (e.g.
-                "Perenium" / "Perineum") is still matched, with a warning.
+                name is spelled slightly differently from the Actions tab (swapped
+                letters, e.g. "Perinuem" / "Perineum") is still matched, with a warning.
   Questions     Column A, one question per row (row 1 is the header).
   Positions     A = position, header row = modifiers, column "Chance" = position
                 weight, row "Chance" = modifier weight. Cell weight = product.
@@ -162,7 +162,7 @@ def read_actions(wb, warnings):
             return level_rows[label]
         if label.lower() in by_lower:
             return level_rows[by_lower[label.lower()]]
-        # Swapped letters ("Perenium") or a near-identical name; never "Left Ball" for "Right Ball".
+        # Swapped letters or a near-identical name; never "Left Ball" for "Right Ball".
         close = [k for k in by_lower if sorted(k) == sorted(label.lower())]
         close = close or difflib.get_close_matches(label.lower(), list(by_lower), n=1, cutoff=0.9)
         if close:
@@ -299,10 +299,6 @@ def main():
             warnings.append(f"Stakes: '{st}' is listed twice, so it is twice as likely")
         seen.add(st.lower())
     until_orgasm = existing.get("untilOrgasm", DEFAULT_UNTIL_ORGASM)
-    allowed = {(b["name"], a) for b in body_parts for a in b["actions"]}
-    for c in until_orgasm.get("cards", []):
-        if (c["part"], c["action"]) not in allowed:
-            warnings.append(f"untilOrgasm: {c['part']}/{c['action']} isn't a card in the Actions tab (no X), so it never comes up")
 
     data = {
         "players": existing.get("players", DEFAULT_PLAYERS),

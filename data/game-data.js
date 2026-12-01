@@ -348,7 +348,7 @@ window.GAME_DATA = {
         "Suck": 3,
         "Lick": 2,
         "Pinch": 2,
-        "Give Hickey": 1
+        "Give Hickey": 2
       }
     },
     {
@@ -363,7 +363,7 @@ window.GAME_DATA = {
         "Suck": 3,
         "Lick": 2,
         "Pinch": 2,
-        "Give Hickey": 1
+        "Give Hickey": 2
       }
     },
     {
@@ -432,7 +432,7 @@ window.GAME_DATA = {
         "Bite": 6,
         "Pinch": 6,
         "Use Vibrator": 9,
-        "Give Hickey": 1
+        "Give Hickey": 6
       }
     },
     {
@@ -451,7 +451,7 @@ window.GAME_DATA = {
       }
     },
     {
-      "name": "Perineum",
+      "name": "Perenium",
       "who": "MF",
       "actions": {
         "Massage": 3,
@@ -495,7 +495,7 @@ window.GAME_DATA = {
         "Bite": 6,
         "Pinch": 6,
         "Use Vibrator": 9,
-        "Give Hickey": 1
+        "Give Hickey": 6
       }
     },
     {
@@ -514,7 +514,7 @@ window.GAME_DATA = {
         "Bite": 6,
         "Pinch": 6,
         "Use Vibrator": 9,
-        "Give Hickey": 1
+        "Give Hickey": 6
       }
     },
     {
@@ -831,9 +831,10 @@ window.GAME_DATA = {
     "The winner picks the next movie that the players watch",
     "The winner gets one 15 minute foot rub anytime over the next week",
     "The winner gets to choose the next restaurant we eat out at",
-    "The winner has to go out and buy a bubbly water, or other fun drink, of the winners choice",
+    "The loser has to go out and buy a bubbly water, or other fun drink, of the winners choice",
     "The loser must unload and load the next dishwasher round",
     "The loser must plan a fun date night anytime in the next three weeks",
-    "The loser is put on Zozo barking appeasement duty for the next week"
+    "The loser is put on Zozo barking appeasement duty for the next week",
+    "The loser buys coffee for the winner on the next weekend morning"
   ]
 };
