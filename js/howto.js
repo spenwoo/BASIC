@@ -63,6 +63,8 @@
         addOnPct: pct(s.cardModifierChance ?? 0.2),
         stakeCount: D.stakes.length, positionCount: D.sex.positions.length, finaleModifierCount: D.sex.modifiers.length,
         drinkCount: (D.drinks || []).length,
+        untilOrgasmPct: pct((D.untilOrgasm && D.untilOrgasm.chance) ?? 0.3),
+        tooSoonWinner: (D.players.find((p) => p.id === s.cameTooSoonWinner) || b).name,
       },
       blocks: {
         cardLines: `<ul>${cardLine(a)}${cardLine(b)}</ul>`,

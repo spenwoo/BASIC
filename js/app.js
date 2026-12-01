@@ -146,7 +146,7 @@
   const decoys = (n, make) => Array.from({ length: n }, make);
   const foreplayItem = (c) => {
     const r = playerById(c.receiverId);
-    return `<b>${esc(c.action)}</b><span style="color:${r.color}">${esc(possessive(r.name))} ${esc(c.part)}</span>`;
+    return `<b>${esc(actionName(c))}</b><span style="color:${r.color}">${c.shared ? esc(c.part) : `${esc(possessive(r.name))} ${esc(c.part)}`}</span>`;
   };
   const modName = (m) => (m === "No Modifiers" ? "No modifiers" : m);
 
@@ -264,6 +264,19 @@
     $("m-howto").onclick = () => { closeModal(); openHowTo("game"); };
     $("m-settings").onclick = () => openSettings(() => $("btn-pause").click());
     $("m-exit").onclick = () => { closeModal(); show("menu"); };
+  });
+
+  $("btn-too-soon").addEventListener("click", () => {
+    if (busy || !game || game.winner) return;
+    modal(`
+      <p class="kicker red">Came too soon</p>
+      <h2 class="confirm-title">Are you sure you want to end the game early?</h2>
+      <div class="modal-buttons row">
+        <button class="btn btn-green" id="m-yes">Yes</button>
+        <button class="btn btn-red solid" id="m-no">No</button>
+      </div>`);
+    $("m-yes").onclick = endEarly;
+    $("m-no").onclick = closeModal;
   });
 
   /* ---------- how to play ---------- */
@@ -533,6 +546,7 @@
     drawFor(p, game.pending ? game.pending.move : null);
   }
 
+  const actionName = (card) => card.action + (card.untilOrgasm ? " Until Orgasm" : "");
   const lockedChip = (card) => `<span class="chip move locked">Move: ${card.move} (locked from first card)</span>`;
 
   function cardFrontHTML(card, opts) {
@@ -555,15 +569,22 @@
     }
     const receiver = playerById(card.receiverId);
     const giver = partnerOf(receiver);
+    const who = card.shared
+      ? `<b style="color:${giver.color}">${esc(giver.name)}</b> &amp; <b style="color:${receiver.color}">${esc(receiver.name)}</b>, together`
+      : `<b style="color:${giver.color}">${esc(giver.name)}</b>, on <b style="color:${receiver.color}">${esc(receiver.name)}</b>`;
+    const moveChip = card.moveLocked ? lockedChip(card)
+      : card.move ? `<span class="chip move">+${card.move} space${card.move === 1 ? "" : "s"}</span>`
+      : card.move === 0 ? '<span class="chip move">No move</span>' : "";
     return `
       <p class="kicker">${opts.quick ? "Quick Roll · " : ""}Foreplay</p>
-      <p class="card-who"><b style="color:${giver.color}">${esc(giver.name)}</b>, on <b style="color:${receiver.color}">${esc(receiver.name)}</b></p>
+      <p class="card-who">${who}</p>
       <p class="card-action">${esc(card.action)}</p>
-      <p class="card-part">${esc(possessive(receiver.name))} ${esc(card.part)}</p>
+      ${card.untilOrgasm ? '<p class="card-until">Until Orgasm</p>' : ""}
+      <p class="card-part">${card.shared ? esc(card.part) : `${esc(possessive(receiver.name))} ${esc(card.part)}`}</p>
       ${card.modifier ? `<p class="card-modifier"><span>Add-on</span>${esc(card.modifier)}</p>` : ""}
       <div class="card-meta">
-        <span class="chip time">${formatTime(card.seconds)}</span>
-        ${card.moveLocked ? lockedChip(card) : card.move ? `<span class="chip move">+${card.move} space${card.move === 1 ? "" : "s"}</span>` : ""}
+        <span class="chip time">${card.untilOrgasm ? "No timer" : formatTime(card.seconds)}</span>
+        ${moveChip}
       </div>`;
   }
 
@@ -584,7 +605,7 @@
     front.classList.toggle("drink", card.type === "drink");
 
     const actions = $("card-actions");
-    const untimed = card.type === "question" || card.type === "drink";
+    const untimed = card.type === "question" || card.type === "drink" || !!card.untilOrgasm;
     actions.classList.toggle("bottom", untimed);
     $("card-stage").classList.toggle("question", untimed);
     if (card.type === "drink") {
@@ -593,6 +614,9 @@
     } else if (card.type === "question") {
       actions.innerHTML = `<button class="btn btn-primary big" id="btn-ready">We're both done · move on</button>`;
       $("btn-ready").onclick = () => finishCard(card, opts);
+    } else if (card.untilOrgasm) {
+      actions.innerHTML = `<button class="btn btn-primary big" id="btn-ready">Done</button>`;
+      $("btn-ready").onclick = () => { Sound.done(); finishCard(card, opts); };
     } else {
       actions.innerHTML = `<button class="btn btn-primary big pulse" id="btn-ready">Ready?</button>
         ${opts.quick ? '<button class="btn btn-ghost" id="btn-card-close">Close</button>' : ""}`;
@@ -640,7 +664,9 @@
     ts.hidden = false;
     const giver = partnerOf(receiver);
     ts.style.setProperty("--c", giver.color);
-    $("timer-label").innerHTML = `<b>${esc(giver.name)}</b>: ${esc(card.action)} · ${esc(possessive(receiver.name))} ${esc(card.part)}` +
+    $("timer-label").innerHTML = (card.shared
+      ? `<b>${esc(giver.name)} &amp; ${esc(receiver.name)}</b>: ${esc(card.action)}`
+      : `<b>${esc(giver.name)}</b>: ${esc(card.action)} · ${esc(possessive(receiver.name))} ${esc(card.part)}`) +
       (card.modifier ? `<span class="timer-modifier">${esc(card.modifier)}</span>` : "");
     const ring = $("ring-fg");
     const num = $("ring-num");
@@ -739,15 +765,39 @@
 
   /* ---------- end of game ---------- */
 
-  function win(p) {
+  function recordWin(p, extra) {
     game.winner = p.id;
     clearSave();
     const r = records();
     r.wins[p.id]++;
     r.games++;
-    r.history.push({ winner: p.id, at: Date.now(), turns: game.turns });
+    r.history.push({ winner: p.id, at: Date.now(), turns: game.turns, ...extra });
     r.history = r.history.slice(-50);
     localStorage.setItem(RECORDS_KEY, JSON.stringify(r));
+  }
+
+  /** "Came too soon": the game ends now and settings.cameTooSoonWinner takes the win. */
+  function endEarly() {
+    const p = playerById(D.settings.cameTooSoonWinner) || players.find((x) => x.gender === "F") || players[1];
+    recordWin(p, { early: true });
+    Sound.win();
+    modal(`
+      <p class="kicker red">Game ended early · ${game.turns} turn${game.turns === 1 ? "" : "s"}</p>
+      <h2 class="win-title" style="--c:${p.color}">${esc(p.name)} wins!</h2>
+      <div class="stake-box">
+        <p class="muted">${esc(p.name)} gets · ${esc(partnerOf(p).name)} delivers</p>
+        <p class="stake-text">${esc(game.stake)}</p>
+      </div>
+      <div class="modal-buttons">
+        <button class="btn btn-primary" id="m-again">Play again</button>
+        <button class="btn btn-ghost" id="m-menu">Main menu</button>
+      </div>`);
+    $("m-again").onclick = () => { closeModal(); $("btn-start").click(); };
+    $("m-menu").onclick = () => { closeModal(); game = null; show("menu"); };
+  }
+
+  function win(p) {
+    recordWin(p);
     Sound.win();
     const loser = partnerOf(p);
     modal(`

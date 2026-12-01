@@ -135,10 +135,12 @@ Reload the page after editing.
 | Key | What it is |
 | --- | --- |
 | `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
-| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `skipsPerGame` (3), `cardModifierChance` (0.20: the chance of each add-on that covers the drawer's tile), `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below). |
+| `settings` | `questionChance` (0.10 = 10%), `questionMove`, `skipsPerGame` (3), `cardModifierChance` (0.20: the chance of each add-on that covers the drawer's tile), `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below), `cameTooSoonWinner` (the player id who wins when **Came too soon** ends a game early; `becca`). |
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
 | `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
 | `cardModifiers` | Add-ons for foreplay cards: `text`, the tile range `minTile`–`maxTile` (inclusive; `maxTile: null` = no limit), and the `actions` it can go with. |
+| `untilOrgasm` | `chance` (0.3) and `cards` (`part` + `action` pairs). Each listed card gets its own roll for "Until Orgasm", separate from the add-on roll, so both can appear. An Until Orgasm card has no countdown or timer: tap **Done**. Its move is unchanged. Not in the spreadsheet, so the converter keeps it. |
+| `sharedCards` | Foreplay cards either player can draw, done together (the **69** card): `action`, `part` (shown under it), `minSeconds`/`maxSeconds`, `move` (0). Each one is one more entry in both players' card pools, so it's exactly as likely as any single foreplay card. Not in the spreadsheet, so the converter keeps it. |
 | `questions` | List of question strings. |
 | `drinks` | Drinking Mode cards; each is equally likely. Not in the spreadsheet, so the converter keeps this list. |
 | `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
@@ -167,8 +169,8 @@ python3 tools/xlsx_to_data.py            # or: python3 tools/xlsx_to_data.py oth
 The script reads tabs by their header text, so adding rows (body parts,
 positions, questions) or columns (actions, modifiers) works without code
 changes. It overwrites `actions`, `bodyParts`, `cardModifiers`, `questions` and `sex`, and keeps
-`players`, `settings`, `drinks` and `stakes` from the existing `data/game-data.js`. If you add a
-**Game Stakes** tab (one stake per row in column A, header in row 1), it will be used for `stakes`.
+`players`, `settings`, `drinks`, `untilOrgasm` and `sharedCards` from the existing `data/game-data.js`.
+`stakes` comes from the **Game Stakes** (or **Stakes**) tab: one stake per row in column A, header in row 1.
 
 ### Checking the rules
 
@@ -195,12 +197,13 @@ question rate, position weights) and prints the average move per level.
     `X` for the card's action, the card simply has no add-on (it isn't rerolled).
   - Only foreplay cards drawn on the board get add-ons: not questions, drinking cards or Quick Roll.
   - Compatibility is by action only; the sheet has no body-part column for add-ons.
-- **Level Matrix:** gives the level for each card. Every `X` in Actions has a level, so no defaults were needed
-  (the script warns if one is missing and uses 1). Levels present without an `X` are ignored.
+- **Level Matrix:** gives the level for each card. A missing level is a warning and defaults to 1 (today: Give Hickey on
+  both feet, Outer Labia and both balls, and Pinch on Perineum). The Level Matrix spells "Perenium"; rows whose names
+  differ only by swapped letters are matched, with a warning. Levels present without an `X` are ignored.
 - **Spaces moved:** uniform within the level's range in `settings.moveRanges` (table above).
 - **Card times:** random within the action's min/max, rounded to the nearest 10 seconds (minimum 10).
 - **Questions:** level 1, flat 2 spaces, no timer.
 - **Positions:** cell chance = row `Chance` (column J) × column `Chance` (row 13), exactly what the
   sheet's formulas compute. "No Modifiers" is shown as "No modifiers".
-- **Game Stakes:** the workbook has no Game Stakes tab, so `stakes` holds the list chosen by Spencer (also the converter's defaults). Edit it freely.
+- **Game Stakes:** column A, every stake equally likely. Edit the tab and regenerate, or edit `stakes` directly.
 - Recently drawn cards (last 30) are avoided so repeats are rare.

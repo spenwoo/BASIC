@@ -34,6 +34,7 @@ window.GAME_DATA = {
     "maxChutes": 4,
     "timeRoundTo": 10,
     "countdownSeconds": 3,
+    "cameTooSoonWinner": "becca",
     "moveRanges": {
       "1": [
         1,
@@ -87,7 +88,7 @@ window.GAME_DATA = {
     {
       "name": "Tickle",
       "minSeconds": 10,
-      "maxSeconds": 30
+      "maxSeconds": 40
     },
     {
       "name": "Rub",
@@ -112,7 +113,7 @@ window.GAME_DATA = {
     {
       "name": "Kiss",
       "minSeconds": 10,
-      "maxSeconds": 30
+      "maxSeconds": 10
     },
     {
       "name": "Suck",
@@ -122,12 +123,12 @@ window.GAME_DATA = {
     {
       "name": "Lick",
       "minSeconds": 10,
-      "maxSeconds": 60
+      "maxSeconds": 30
     },
     {
       "name": "Bite",
       "minSeconds": 10,
-      "maxSeconds": 30
+      "maxSeconds": 10
     },
     {
       "name": "Slap",
@@ -140,17 +141,32 @@ window.GAME_DATA = {
       "maxSeconds": 10
     },
     {
+      "name": "Raspberry",
+      "minSeconds": 10,
+      "maxSeconds": 10
+    },
+    {
       "name": "Use Vibrator",
       "minSeconds": 30,
       "maxSeconds": 90
     },
     {
       "name": "Give Hickey",
-      "minSeconds": 20,
+      "minSeconds": 30,
       "maxSeconds": 60
     }
   ],
   "bodyParts": [
+    {
+      "name": "Scalp",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Rub": 1,
+        "Stroke": 1,
+        "Kiss": 1
+      }
+    },
     {
       "name": "Ear",
       "who": "MF",
@@ -172,7 +188,8 @@ window.GAME_DATA = {
         "Rub": 1,
         "Kiss": 1,
         "Suck": 3,
-        "Lick": 2
+        "Lick": 2,
+        "Raspberry": 2
       }
     },
     {
@@ -184,7 +201,8 @@ window.GAME_DATA = {
         "Rub": 1,
         "Kiss": 1,
         "Suck": 3,
-        "Lick": 2
+        "Lick": 2,
+        "Raspberry": 2
       }
     },
     {
@@ -213,6 +231,7 @@ window.GAME_DATA = {
         "Bite": 4,
         "Slap": 4,
         "Pinch": 4,
+        "Raspberry": 4,
         "Give Hickey": 4
       }
     },
@@ -230,6 +249,7 @@ window.GAME_DATA = {
         "Bite": 4,
         "Slap": 4,
         "Pinch": 4,
+        "Raspberry": 4,
         "Give Hickey": 4
       }
     },
@@ -246,6 +266,7 @@ window.GAME_DATA = {
         "Lick": 4,
         "Bite": 4,
         "Pinch": 4,
+        "Raspberry": 4,
         "Use Vibrator": 6,
         "Give Hickey": 4
       }
@@ -263,6 +284,7 @@ window.GAME_DATA = {
         "Lick": 4,
         "Bite": 4,
         "Pinch": 4,
+        "Raspberry": 4,
         "Use Vibrator": 6,
         "Give Hickey": 4
       }
@@ -278,6 +300,7 @@ window.GAME_DATA = {
         "Lick": 2,
         "Slap": 2,
         "Pinch": 2,
+        "Raspberry": 2,
         "Give Hickey": 2
       }
     },
@@ -293,6 +316,7 @@ window.GAME_DATA = {
         "Bite": 2,
         "Slap": 2,
         "Pinch": 2,
+        "Raspberry": 2,
         "Give Hickey": 2
       }
     },
@@ -308,6 +332,7 @@ window.GAME_DATA = {
         "Bite": 2,
         "Slap": 2,
         "Pinch": 2,
+        "Raspberry": 2,
         "Give Hickey": 2
       }
     },
@@ -322,7 +347,8 @@ window.GAME_DATA = {
         "Kiss": 1,
         "Suck": 3,
         "Lick": 2,
-        "Pinch": 2
+        "Pinch": 2,
+        "Give Hickey": 1
       }
     },
     {
@@ -336,7 +362,8 @@ window.GAME_DATA = {
         "Kiss": 1,
         "Suck": 3,
         "Lick": 2,
-        "Pinch": 2
+        "Pinch": 2,
+        "Give Hickey": 1
       }
     },
     {
@@ -351,6 +378,7 @@ window.GAME_DATA = {
         "Lick": 4,
         "Slap": 4,
         "Pinch": 4,
+        "Raspberry": 4,
         "Use Vibrator": 6,
         "Give Hickey": 4
       }
@@ -367,6 +395,7 @@ window.GAME_DATA = {
         "Lick": 4,
         "Slap": 4,
         "Pinch": 4,
+        "Raspberry": 4,
         "Use Vibrator": 6,
         "Give Hickey": 4
       }
@@ -402,7 +431,8 @@ window.GAME_DATA = {
         "Lick": 6,
         "Bite": 6,
         "Pinch": 6,
-        "Use Vibrator": 9
+        "Use Vibrator": 9,
+        "Give Hickey": 1
       }
     },
     {
@@ -417,6 +447,21 @@ window.GAME_DATA = {
         "Finger": 9,
         "Kiss": 3,
         "Lick": 6,
+        "Use Vibrator": 9
+      }
+    },
+    {
+      "name": "Perineum",
+      "who": "MF",
+      "actions": {
+        "Massage": 3,
+        "Massage With Lube": 6,
+        "Tickle": 3,
+        "Rub": 3,
+        "Stroke": 3,
+        "Stroke With Lube": 3,
+        "Kiss": 3,
+        "Pinch": 1,
         "Use Vibrator": 9
       }
     },
@@ -449,7 +494,8 @@ window.GAME_DATA = {
         "Lick": 6,
         "Bite": 6,
         "Pinch": 6,
-        "Use Vibrator": 9
+        "Use Vibrator": 9,
+        "Give Hickey": 1
       }
     },
     {
@@ -467,7 +513,8 @@ window.GAME_DATA = {
         "Lick": 6,
         "Bite": 6,
         "Pinch": 6,
-        "Use Vibrator": 9
+        "Use Vibrator": 9,
+        "Give Hickey": 1
       }
     },
     {
@@ -521,14 +568,9 @@ window.GAME_DATA = {
         "Stroke",
         "Stroke With Lube",
         "Finger",
-        "Kiss",
-        "Suck",
-        "Lick",
-        "Bite",
         "Slap",
         "Pinch",
-        "Use Vibrator",
-        "Give Hickey"
+        "Use Vibrator"
       ]
     },
     {
@@ -606,7 +648,7 @@ window.GAME_DATA = {
       ]
     },
     {
-      "text": "Do this with a finger inside them",
+      "text": "Do this while putting a finger inside them",
       "minTile": 30,
       "maxTile": null,
       "actions": [
@@ -642,7 +684,9 @@ window.GAME_DATA = {
     "Whats the most outlandish sexual fantasy that interests you, if even just a little bit?",
     "Are there any toys or objects that you have never tried that you would like to?",
     "When do you typically feel the most attractive?",
-    "What is a small thing your partner does that really does it for you?"
+    "What is a small thing your partner does that really does it for you?",
+    "What is something your partner does that doesn’t really do it for you?",
+    "How would you describe your current sex life right now?"
   ],
   "drinks": [
     "Take one drink",
@@ -652,19 +696,57 @@ window.GAME_DATA = {
     "Everyone drinks",
     "Everyone drinks twice"
   ],
+  "untilOrgasm": {
+    "chance": 0.3,
+    "cards": [
+      {
+        "part": "Clit",
+        "action": "Suck"
+      },
+      {
+        "part": "Clit",
+        "action": "Lick"
+      },
+      {
+        "part": "Clit",
+        "action": "Use Vibrator"
+      },
+      {
+        "part": "Vagina",
+        "action": "Suck"
+      },
+      {
+        "part": "Vagina",
+        "action": "Lick"
+      },
+      {
+        "part": "Vagina",
+        "action": "Use Vibrator"
+      }
+    ]
+  },
+  "sharedCards": [
+    {
+      "action": "69",
+      "part": "Together",
+      "minSeconds": 30,
+      "maxSeconds": 90,
+      "move": 0
+    }
+  ],
   "sex": {
     "positions": [
       {
         "name": "Missionary",
-        "weight": 0.15
+        "weight": 0.16
       },
       {
         "name": "Oral",
-        "weight": 0.06
+        "weight": 0.05
       },
       {
         "name": "Cowgirl",
-        "weight": 0.15
+        "weight": 0.14
       },
       {
         "name": "Reverse Cowgirl",
@@ -672,11 +754,11 @@ window.GAME_DATA = {
       },
       {
         "name": "Doggy",
-        "weight": 0.15
+        "weight": 0.14
       },
       {
         "name": "Sideways",
-        "weight": 0.12
+        "weight": 0.11
       },
       {
         "name": "Standing Up",
@@ -691,30 +773,34 @@ window.GAME_DATA = {
         "weight": 0.08
       },
       {
+        "name": "In the Shower",
+        "weight": 0.03
+      },
+      {
         "name": "Prone",
         "weight": 0.11
       }
     ],
     "modifiers": [
       {
-        "name": "No Modifiers",
-        "weight": 0.5
+        "name": "Regular",
+        "weight": 0.46
       },
       {
-        "name": "Rougher",
-        "weight": 0.05
+        "name": "Rough",
+        "weight": 0.04
       },
       {
-        "name": "Slower/Softer",
-        "weight": 0.1
+        "name": "Extra Slow",
+        "weight": 0.09
       },
       {
         "name": "Handcuffs On",
-        "weight": 0.1
+        "weight": 0.09
       },
       {
         "name": "Blindfold On",
-        "weight": 0.1
+        "weight": 0.09
       },
       {
         "name": "Handcuffs + Blindfolds on",
@@ -722,7 +808,15 @@ window.GAME_DATA = {
       },
       {
         "name": "Music On",
+        "weight": 0.07
+      },
+      {
+        "name": "Using a vibrator",
         "weight": 0.05
+      },
+      {
+        "name": "Being Filmed",
+        "weight": 0.01
       }
     ]
   },
@@ -735,6 +829,11 @@ window.GAME_DATA = {
     "The loser goes and picks out a bottle of wine for both players to share",
     "The loser is on trash duty for the next week",
     "The winner picks the next movie that the players watch",
-    "The winner gets one 15 minute foot rub anytime over the next week"
+    "The winner gets one 15 minute foot rub anytime over the next week",
+    "The winner gets to choose the next restaurant we eat out at",
+    "The winner has to go out and buy a bubbly water, or other fun drink, of the winners choice",
+    "The loser must unload and load the next dishwasher round",
+    "The loser must plan a fun date night anytime in the next three weeks",
+    "The loser is put on Zozo barking appeasement duty for the next week"
   ]
 };
