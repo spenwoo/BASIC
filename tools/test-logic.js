@@ -59,6 +59,9 @@ for (const drinking of [false, true]) {
   const h = win.HowTo.html(D, L, { drinking });
   assert(!h.includes("htp-unknown") && !h.includes("{{"), "unknown How to Play placeholder");
   assert(h.includes("30–40 tiles") && h.includes(`${D.settings.skipsPerGame} skips`));
+  assert(h.includes("Either of you can skip the card") && h.includes("comes off whoever taps it"));
+  assert(h.includes("A player with none left"));
+  assert(h.includes("Your move stays locked to the first card you drew that turn"));
   assert.strictEqual(h.includes("Drinking cards"), drinking);
 }
 assert(win.HowTo.render("## T\nHello {{nope}} {{minTiles}}", win.HowTo.values(D, L, {})).includes('htp-unknown" title="Unknown placeholder">{{nope}}'));
@@ -167,6 +170,38 @@ for (const [first, firstMove] of [["drink", 0], ["question", D.settings.question
     if (r.type === "action" && !r.untilOrgasm) assert(r.seconds >= 10, "redrawn action keeps its own timer");
   }
   assert.strictEqual(seenTypes.size, 3);
+}
+
+// Either player can skip the showing card. It comes off the skipper's own count,
+// a player at 0 cannot, and the locked move survives a skip by either player.
+{
+  const firstMoves = [0, D.settings.questionMove, 4];
+  for (const skipper of ["becca", "spencer"]) {
+    for (const firstMove of firstMoves) {
+      const redraw = L.drawCard(D, M, [], { drinking: true, tile: 15 });
+      const before = { spencer: 2, becca: 1 };
+      const res = L.applySkip(before, skipper, firstMove, redraw);
+      assert.strictEqual(res.skips[skipper], before[skipper] - 1, `${skipper} count`);
+      const other = skipper === "spencer" ? "becca" : "spencer";
+      assert.strictEqual(res.skips[other], before[other], `${other} count unchanged`);
+      assert.deepStrictEqual(before, { spencer: 2, becca: 1 }, "input counts unchanged");
+      assert.strictEqual(res.card.move, firstMove, `skip by ${skipper} keeps move ${firstMove} on a ${redraw.type}`);
+      assert.strictEqual(res.card.moveLocked, true);
+      assert.notStrictEqual(res.card, redraw);
+      if (redraw.type === "action" && !redraw.untilOrgasm) assert.strictEqual(res.card.seconds, redraw.seconds);
+    }
+  }
+  const none = { spencer: 0, becca: 3 };
+  const blocked = { type: "action", action: "Kiss", part: "Neck", move: 6, seconds: 40 };
+  assert.strictEqual(L.applySkip(none, "spencer", 4, blocked), null);
+  assert.deepStrictEqual(none, { spencer: 0, becca: 3 });
+  assert.strictEqual(blocked.move, 6, "a refused skip does not lock the redraw");
+  const partner = L.applySkip(none, "becca", 0, { type: "action", action: "Kiss", part: "Neck", move: 5, seconds: 50 });
+  assert.deepStrictEqual(partner.skips, { spencer: 0, becca: 2 });
+  assert.strictEqual(partner.card.move, 0, "other player skipping still keeps the first card's move");
+  assert.strictEqual(partner.card.moveLocked, true);
+  assert.strictEqual(partner.card.seconds, 50);
+  assert.strictEqual(L.applySkip({ spencer: 3 }, "becca", 1, blocked), null, "a missing count cannot skip");
 }
 
 // The 69 card: one more entry in each player's pool, so exactly as likely as any single foreplay card.

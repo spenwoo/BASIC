@@ -64,8 +64,7 @@
     $("btn-continue").hidden = !save;
     if (save) {
       const p = playerById(save.order[save.turn]);
-      $("continue-info").innerHTML = `${esc(p.name)}'s turn · ${save.turns} turns in<br>Skips left: ${
-        players.map((q) => `<b style="color:${q.color}">${esc(q.name)} ${skipsLeft(q.id, save)}</b>`).join(" · ")}`;
+      $("continue-info").innerHTML = `${esc(p.name)}'s turn · ${save.turns} turns in<br>Skips left: ${skipsSummary(save)}`;
     }
     const r = records();
     $("standings").innerHTML = players.map((p, i) =>
@@ -230,6 +229,9 @@
     g = g || game;
     if (!g.skips) g.skips = Object.fromEntries(players.map((p) => [p.id, SKIPS]));
     return g.skips[id] ?? SKIPS;
+  }
+  function skipsSummary(g) {
+    return players.map((q) => `<b style="color:${q.color}">${esc(q.name)} ${skipsLeft(q.id, g)}</b>`).join(" · ");
   }
 
   function showStake(isStart) {
@@ -493,8 +495,7 @@
     const p = current();
     const ti = $("turn-indicator");
     ti.style.setProperty("--c", p.color);
-    const left = skipsLeft(p.id);
-    ti.innerHTML = `<span class="dot"></span><span class="turn-text"><span class="turn-name">${esc(p.name)}'s turn</span><span class="turn-skips">${left} skip${left === 1 ? "" : "s"} left</span></span>`;
+    ti.innerHTML = `<span class="dot"></span><span class="turn-text"><span class="turn-name">${esc(p.name)}'s turn</span><span class="turn-skips">${skipsSummary()}</span></span>`;
     ti.classList.remove("flash");
     void ti.offsetWidth;
     ti.classList.add("flash");
@@ -525,9 +526,7 @@
     drawFor(current());
   });
 
-  function drawFor(p, lockedMove) {
-    let card = L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id] });
-    if (lockedMove != null) card = L.lockMove(card, lockedMove);
+  function commitCard(p, card) {
     game.recent = [...game.recent, L.cardKey(card)].slice(-30);
     game.pending = card;
     saveGame();
@@ -535,15 +534,27 @@
     openCard(card, { quick: false, drawer: p });
   }
 
-  /** Throw the open card away and draw a fresh one for the same player, same turn. */
-  function skipCard() {
-    const p = current();
-    const left = skipsLeft(p.id);
-    if (left <= 0) return;
-    game.skips[p.id] = left - 1;
+  function drawFor(p) {
+    commitCard(p, L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id] }));
+  }
+
+  /**
+   * Either player may throw the open card away. The skip comes off that player's
+   * own count; the same player draws again, and the move stays the first card's.
+   */
+  function skipCard(skipperId) {
+    if (!game || !game.pending) return;
+    const drawer = current();
+    skipsLeft(skipperId);
+    if (game.skips[skipperId] == null) game.skips[skipperId] = SKIPS;
+    const redraw = L.drawCard(D, drawer, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[drawer.id] });
+    const result = L.applySkip(game.skips, skipperId, game.pending.move, redraw);
+    if (!result) return;
+    game.skips = result.skips;
     renderTurn();
-    toast(`${p.name} skipped · ${left - 1} skip${left - 1 === 1 ? "" : "s"} left`);
-    drawFor(p, game.pending ? game.pending.move : null);
+    const left = result.skips[skipperId];
+    toast(`${playerById(skipperId).name} skipped · ${left} skip${left === 1 ? "" : "s"} left`);
+    commitCard(drawer, result.card);
   }
 
   const actionName = (card) => card.action + (card.untilOrgasm ? " Until Orgasm" : "");
@@ -624,10 +635,13 @@
       if (opts.quick) $("btn-card-close").onclick = closeCard;
     }
     if (!opts.quick) {
-      const left = skipsLeft(opts.drawer.id);
-      actions.insertAdjacentHTML("beforeend", `<button class="btn btn-ghost skip-btn" id="btn-skip" ${left ? "" : "disabled"}>${
-        left ? `Skip · ${left} left` : "No skips left"}</button>`);
-      $("btn-skip").onclick = skipCard;
+      actions.insertAdjacentHTML("beforeend", players.map((q) => {
+        const left = skipsLeft(q.id);
+        return `<button class="btn btn-ghost skip-btn" type="button" data-skip="${q.id}" ${left ? "" : "disabled"}>Skip (${esc(q.name)}, ${left} left)</button>`;
+      }).join(""));
+      actions.querySelectorAll("[data-skip]").forEach((btn) => {
+        btn.onclick = () => skipCard(btn.dataset.skip);
+      });
     }
 
     const c3d = $("card3d");
