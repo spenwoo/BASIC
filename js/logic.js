@@ -165,6 +165,17 @@
     return { ...card, move, moveLocked: true };
   }
 
+  /**
+   * Either player may skip the card that's showing. The skip comes off
+   * skipperId's own count, and the redraw keeps the first card's move.
+   * Returns null when that player has none left; the counts are not changed.
+   */
+  function applySkip(skips, skipperId, firstMove, redraw) {
+    const left = skips && skips[skipperId];
+    if (!left || left <= 0) return null;
+    return { skips: { ...skips, [skipperId]: left - 1 }, card: lockMove(redraw, firstMove) };
+  }
+
   /** Quick-roll foreplay: any cell, with the receiving player chosen to match the row's gender. */
   function quickForeplay(data) {
     const cell = pick(foreplayCells(data, null));
@@ -313,7 +324,7 @@
 
   const api = {
     setRandom, randInt, pick, weightedPick, foreplayCells, randomSeconds, moveForLevel, partnerOf,
-    cardKey, drawOdds, modifiersForTile, rollCardModifier, rollUntilOrgasm, drawCard, lockMove, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
+    cardKey, drawOdds, modifiersForTile, rollCardModifier, rollUntilOrgasm, drawCard, lockMove, applySkip, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;

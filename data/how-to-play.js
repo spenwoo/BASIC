@@ -31,6 +31,8 @@ Either of you can draw the **69** card: you do it together, on a timer, and nobo
 ## Skips
 Each of you gets **{{skips}} skips** per game. Don't like your card? Tap **Skip** before its timer starts:
 the card is thrown away and you draw a new one.
+Either of you can skip the card that's showing, and the skip comes off whoever taps it.
+A player with none left can't skip.
 Your move stays locked to the first card you drew that turn (even a drinking card or question), so skipping never changes how far you move.
 You may see your remaining skips at the top of the board and next to Continue Game on the menu.
 
