@@ -85,8 +85,8 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
     **secure context** (https or localhost) and a supporting browser (iOS 16.4+, recent Chrome/Firefox on Android);
     otherwise it is shown disabled with the reason. Desktop browsers show it disabled. Separately, the
     screen is always kept awake while a card timer runs, where supported.
-  - **Drinking Mode**: each draw is a drinking card 40% of the time, a question 6% and a
-    foreplay card 54% (normally 10% questions, 90% foreplay). A drinking card (for example
+  - **Drinking Mode**: each draw is a drinking card 35% of the time, a question 6% and a
+    foreplay card 59% (normally 10% questions, 90% foreplay). A drinking card (for example
     "Give two drinks") has no timer and moves nobody: tap **Done** and it's the partner's turn.
     How to Play describes it while it's on.
   - **Test sound** plays the timer-end chime and shows whether audio is ready.
@@ -106,7 +106,7 @@ Format (also summarised at the top of the file):
   Plain HTML also works (for example `<span class="blue-t">Ladders</span>`).
 - `{{name}}` inserts a live value from `data/game-data.js`. Inside a sentence:
   `player1`, `player2`, `minTiles`, `maxTiles`, `ladders`, `chutes` (like "2–4"), `actionPct`,
-  `questionPct`, `drinkPct` (like "54%"), `skips`, `minTime`, `maxTime`, `timeStep`, `countdownSeconds`,
+  `questionPct`, `drinkPct` (like "59%"), `skips`, `minTime`, `maxTime`, `timeStep`, `countdownSeconds`,
   `questionMove`, `addOnPct`, `stakeCount`, `positionCount`, `finaleModifierCount`, `drinkCount`.
   On a line of their own (they draw a list, table or chips): `{{cardLines}}`, `{{addOnList}}`,
   `{{drinkChips}}`, `{{moveTable}}`, `{{positionChips}}`, `{{finaleModifierChips}}`.
@@ -139,7 +139,7 @@ Reload the page after editing.
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
 | `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
 | `cardModifiers` | Add-ons for foreplay cards: `text`, the tile range `minTile`–`maxTile` (inclusive; `maxTile: null` = no limit), and the `actions` it can go with. |
-| `untilOrgasm` | `chance` (0.3) and `cards` (`part` + `action` pairs). Each listed card gets its own roll for "Until Orgasm", separate from the add-on roll, so both can appear. An Until Orgasm card has no countdown or timer: tap **Done**. Its move is unchanged. Not in the spreadsheet, so the converter keeps it. |
+| `untilOrgasm` | `chance` (0.5) and `cards` (`part` + `action` pairs). Each listed card gets its own roll for "Until Orgasm", separate from the add-on roll, so both can appear. An Until Orgasm card has no countdown or timer: tap **Done**. Its move is unchanged. Not in the spreadsheet, so the converter keeps it. |
 | `sharedCards` | Foreplay cards either player can draw, done together (the **69** card): `action`, `part` (shown under it), `minSeconds`/`maxSeconds`, `move` (0). Each one is one more entry in both players' card pools, so it's exactly as likely as any single foreplay card. Not in the spreadsheet, so the converter keeps it. |
 | `questions` | List of question strings. |
 | `drinks` | Drinking Mode cards; each is equally likely. Not in the spreadsheet, so the converter keeps this list. |
@@ -183,17 +183,17 @@ question rate, position weights) and prints the average move per level.
 
 ## How the spreadsheet is interpreted
 
-- **Actions tab:** cards are every `X` in the body part × action grid (rows 2–24).
+- **Actions tab:** cards are every `X` in the body part × action grid (rows 2–26).
   The drawer performs the action on their partner, so column B is matched against
   the *partner's* gender: Spencer draws `MF` and `F` rows (Becca's body), Becca
-  draws `MF` and `M` rows (Spencer's body). The min/max time rows are rows 26–27 ("Short Time" / "Long Time"), below a blank row 25.
-- **Card add-ons (Actions rows 29–34):** column A is a tile range ("Squares 10-20", "Squares 21-30",
-  "Squares 30+"), column B the add-on, and an `X` under an action means the add-on goes with that action.
+  draws `MF` and `M` rows (Spencer's body). The min/max time rows are rows 28–29 ("Short Time" / "Long Time"), below a blank row 27.
+- **Card add-ons (Actions rows 31–36):** column A is a tile range ("Squares 1-10", "Squares 11-25",
+  "Squares 26+"), column B the add-on, and an `X` under an action means the add-on goes with that action.
   - Ranges are **tile numbers as printed on the board** (START is 1), inclusive, checked against the
     tile the drawer stands on when drawing. They aren't scaled to the board's length. Boards have 30–40 tiles and
-    no card is drawn on FINISH, so the 30+ add-ons come up on every board except 30-tile ones. Tile 30 is in both "21-30" and "30+", so all four can apply there.
+    no card is drawn on FINISH, so the 26+ add-ons come up on every board. The bands don't overlap.
   - Each add-on covering the tile has a 20% chance, decided by **one** roll per card so a card never gets
-    two (tiles 10–20: 20% eye contact, 20% kissing their neck, 60% none). If the rolled add-on has no
+    two (tiles 1–10: 20% eye contact, 20% kissing their neck, 60% none). If the rolled add-on has no
     `X` for the card's action, the card simply has no add-on (it isn't rerolled).
   - Only foreplay cards drawn on the board get add-ons: not questions, drinking cards or Quick Roll.
   - Compatibility is by action only; the sheet has no body-part column for add-ons.

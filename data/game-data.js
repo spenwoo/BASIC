@@ -22,9 +22,9 @@ window.GAME_DATA = {
     "skipsPerGame": 3,
     "cardModifierChance": 0.2,
     "drinkingModeOdds": {
-      "drink": 0.4,
+      "drink": 0.35,
       "question": 0.06,
-      "action": 0.54
+      "action": 0.59
     },
     "minTiles": 30,
     "maxTiles": 40,
@@ -180,10 +180,9 @@ window.GAME_DATA = {
       }
     },
     {
-      "name": "Front neck",
+      "name": "Neck (front)",
       "who": "MF",
       "actions": {
-        "Massage": 1,
         "Tickle": 1,
         "Rub": 1,
         "Kiss": 1,
@@ -193,7 +192,7 @@ window.GAME_DATA = {
       }
     },
     {
-      "name": "Back neck",
+      "name": "Neck (back)",
       "who": "MF",
       "actions": {
         "Massage": 1,
@@ -209,7 +208,6 @@ window.GAME_DATA = {
       "name": "Mouth",
       "who": "MF",
       "actions": {
-        "Massage": 2,
         "Tickle": 2,
         "Rub": 2,
         "Finger": 6,
@@ -294,12 +292,26 @@ window.GAME_DATA = {
       "who": "MF",
       "actions": {
         "Massage": 1,
+        "Massage With Lube": 1,
         "Tickle": 1,
         "Rub": 1,
         "Kiss": 1,
         "Lick": 2,
         "Slap": 2,
         "Pinch": 2,
+        "Raspberry": 2,
+        "Give Hickey": 2
+      }
+    },
+    {
+      "name": "Lower Back",
+      "who": "MF",
+      "actions": {
+        "Massage": 1,
+        "Massage With Lube": 1,
+        "Tickle": 1,
+        "Rub": 1,
+        "Kiss": 1,
         "Raspberry": 2,
         "Give Hickey": 2
       }
@@ -480,26 +492,7 @@ window.GAME_DATA = {
       }
     },
     {
-      "name": "Left Ball",
-      "who": "M",
-      "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Stroke With Lube": 6,
-        "Kiss": 3,
-        "Suck": 9,
-        "Lick": 6,
-        "Bite": 6,
-        "Pinch": 6,
-        "Use Vibrator": 9,
-        "Give Hickey": 6
-      }
-    },
-    {
-      "name": "Right Ball",
+      "name": "Balls",
       "who": "M",
       "actions": {
         "Massage": 3,
@@ -558,8 +551,8 @@ window.GAME_DATA = {
   "cardModifiers": [
     {
       "text": "Do this while making eye contact",
-      "minTile": 10,
-      "maxTile": 20,
+      "minTile": 1,
+      "maxTile": 10,
       "actions": [
         "Massage",
         "Massage With Lube",
@@ -575,8 +568,8 @@ window.GAME_DATA = {
     },
     {
       "text": "Do this while kissing their neck",
-      "minTile": 10,
-      "maxTile": 20,
+      "minTile": 1,
+      "maxTile": 10,
       "actions": [
         "Massage",
         "Massage With Lube",
@@ -592,8 +585,8 @@ window.GAME_DATA = {
     },
     {
       "text": "Do this while touching yourself",
-      "minTile": 21,
-      "maxTile": 30,
+      "minTile": 11,
+      "maxTile": 25,
       "actions": [
         "Massage",
         "Massage With Lube",
@@ -614,8 +607,8 @@ window.GAME_DATA = {
     },
     {
       "text": "Do this while making out",
-      "minTile": 21,
-      "maxTile": 30,
+      "minTile": 11,
+      "maxTile": 25,
       "actions": [
         "Massage",
         "Massage With Lube",
@@ -631,7 +624,7 @@ window.GAME_DATA = {
     },
     {
       "text": "Do this while dry humping",
-      "minTile": 30,
+      "minTile": 26,
       "maxTile": null,
       "actions": [
         "Massage",
@@ -649,7 +642,7 @@ window.GAME_DATA = {
     },
     {
       "text": "Do this while putting a finger inside them",
-      "minTile": 30,
+      "minTile": 26,
       "maxTile": null,
       "actions": [
         "Massage",
@@ -697,7 +690,7 @@ window.GAME_DATA = {
     "Everyone drinks twice"
   ],
   "untilOrgasm": {
-    "chance": 0.3,
+    "chance": 0.5,
     "cards": [
       {
         "part": "Clit",
