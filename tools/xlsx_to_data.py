@@ -57,7 +57,7 @@ DEFAULT_SETTINGS = {
     # Chance of each card modifier whose tile range covers the drawer's tile (at most one per card).
     "cardModifierChance": 0.20,
     # Draw odds while Drinking Mode is on (normalised if they don't add up to 1).
-    "drinkingModeOdds": {"drink": 0.40, "question": 0.06, "action": 0.54},
+    "drinkingModeOdds": {"drink": 0.35, "question": 0.06, "action": 0.59},
     "minTiles": 30,
     "maxTiles": 40,
     # Each board gets a random number of ladders and of chutes in these ranges.
@@ -95,7 +95,7 @@ DEFAULT_DRINKS = [
 ]
 
 DEFAULT_UNTIL_ORGASM = {
-    "chance": 0.3,
+    "chance": 0.5,
     "cards": [
         {"part": "Clit", "action": "Suck"},
         {"part": "Clit", "action": "Lick"},
@@ -203,6 +203,9 @@ def read_actions(wb, warnings):
         if low.startswith("square"):
             warnings.append(f"Actions!A{r}: couldn't read the tile range in '{label}' (use e.g. 'Squares 10-20' or 'Squares 30+'), skipped")
             continue
+        # The Level Matrix spells this "Perenium". Keep that spelling.
+        if label == "Perineum":
+            label = "Perenium"
         who = text(ws.cell(r, 2).value).upper() or "MF"
         if who not in ("MF", "M", "F"):
             warnings.append(f"Actions!B{r}: unknown who '{who}' for {label}, treating as MF")

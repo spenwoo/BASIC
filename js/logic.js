@@ -107,7 +107,7 @@
   function rollUntilOrgasm(data, cell) {
     const u = data.untilOrgasm;
     if (!u || !(u.cards || []).some((c) => c.part === cell.part && c.action === cell.action)) return false;
-    return rand() < (u.chance ?? 0.3);
+    return rand() < (u.chance ?? 0.5);
   }
 
   /**
