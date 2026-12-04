@@ -877,7 +877,7 @@
 
   /** Only the "try a new position" result offers the catalog. Other finales stay as they are. */
   function showMeHTML(position) {
-    const ready = window.Poses && Poses.wantsCatalog(position) && window.POSE_CATALOG && (POSE_CATALOG.poses || []).length;
+    const ready = window.Poses && Poses.wantsCatalog(position) && Poses.available() > 0;
     return ready ? `<button class="btn btn-primary" id="m-show-pose" type="button">Show me!</button>` : "";
   }
   function bindShowMe() {
