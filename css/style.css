@@ -386,6 +386,38 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .finale .spin { opacity: 0.55; filter: blur(0.6px); }
 .finale .land { animation: pop 0.4s cubic-bezier(.2,.9,.3,1.5); }
 
+/* Catalog pose page. Fixed so it covers the finale modal underneath. */
+#screen-pose.active {
+  position: fixed; inset: 0; z-index: 40;
+  animation: none;
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgba(30, 167, 255, 0.18), transparent 60%),
+    radial-gradient(1000px 700px at 110% 110%, rgba(255, 42, 109, 0.18), transparent 60%),
+    var(--bg);
+}
+.pose-page {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding: 8px 16px 28px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.pose-name {
+  margin: 4px 0 0; text-align: center;
+  font-size: clamp(1.7rem, 8vw, 2.3rem); line-height: 1.05; font-weight: 900;
+  color: #ff8fb0; text-shadow: 0 0 14px var(--red);
+}
+.pose-fig {
+  width: 100%; height: min(42vh, 320px);
+  background: rgba(8, 10, 28, 0.55);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  filter: drop-shadow(0 0 8px rgba(45, 226, 255, 0.28));
+}
+.pose-note { margin: 0; text-align: center; }
+.pose-copy p { margin: 0 0 10px; line-height: 1.45; }
+.pose-credit { margin: 4px 0 0; text-align: center; font-size: 0.78rem; line-height: 1.4; }
+.pose-credit a { color: var(--cyan); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
