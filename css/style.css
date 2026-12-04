@@ -408,10 +408,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: #ff8fb0; text-shadow: 0 0 14px var(--red);
 }
 .pose-fig {
-  width: 100%; height: min(42vh, 320px);
+  width: 100%; height: min(46vh, 380px);
+  flex: 0 0 auto;
   background: rgba(8, 10, 28, 0.55);
   border: 1px solid var(--line); border-radius: var(--radius);
-  filter: drop-shadow(0 0 8px rgba(45, 226, 255, 0.28));
+  filter: drop-shadow(0 0 6px rgba(45, 226, 255, 0.2));
 }
 .pose-note { margin: 0; text-align: center; }
 .pose-copy p { margin: 0 0 10px; line-height: 1.45; }

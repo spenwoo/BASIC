@@ -370,23 +370,50 @@ for (const name of ["Missionary", "Oral Only", "On the Couch (any position)", "P
 }
 assert.strictEqual(catalog.license, "CC BY 4.0");
 assert.strictEqual(catalog.poses.length, 226);
+const coupleCodes = {};
 const poseNames = new Set();
 for (const pose of catalog.poses) {
   assert(pose.name && pose.description && !pose.description.includes("On camera") && !pose.description.includes("AI design"), pose.name);
   assert(!poseNames.has(pose.name), pose.name);
   poseNames.add(pose.name);
+  assert(pose.composition_code, pose.name);
+  coupleCodes[pose.composition_code] = (coupleCodes[pose.composition_code] || 0) + 1;
   assert(pose.people.length >= 1 && pose.people.length <= 5, pose.name);
   for (const person of pose.people) assert.strictEqual(person.points.length, 17, pose.name);
   const svg = P.figure(pose);
-  assert(svg.includes("<line ") && svg.includes("<svg ") && !svg.includes("<image") && !/https?:/i.test(svg), pose.name);
+  assert(svg.includes("<svg ") && svg.includes('class="pose-head"') && svg.includes('class="pose-torso"') && svg.includes('class="pose-limb"') && svg.includes('class="pose-joint"'), pose.name);
+  assert(!svg.includes("<image") && !/https?:/i.test(svg), pose.name);
 }
+// composition_code is the catalog's participant composition. MF is one man and one woman.
+assert.strictEqual(coupleCodes.MF, 155);
+assert.strictEqual(P.available(), 155);
+for (const code of ["solo_f", "solo_m", "FF", "MM", "MMF", "FFM", "MMM", "FFF", "MFM", "group_mixed"]) {
+  assert(coupleCodes[code] > 0, code);
+}
+const peg = catalog.poses.find((p) => p.name === "The Peg");
+const pegSvg = P.figure(peg);
+assert(pegSvg.includes("#2de2ff") && pegSvg.includes("#ff6b98"));
+const pegJoints = [...pegSvg.matchAll(/class="pose-joint" cx="([^"]+)" cy="([^"]+)"/g)];
+assert(pegJoints.length >= 2, "bend joints are drawn");
+for (const [, x, y] of pegJoints) assert(pegSvg.includes(`${x} ${y}`), `joint ${x},${y} is on a limb`);
+const blocked = new Set(catalog.poses.filter((p) => p.composition_code !== "MF").map((p) => p.name));
 P.setRandom(() => 0);
-assert.strictEqual(P.draw(null).name, catalog.poses[0].name);
-assert.notStrictEqual(P.draw(catalog.poses[0].name).name, catalog.poses[0].name);
+assert.strictEqual(P.draw(null).name, "Missionary");
+assert.strictEqual(P.draw(null).composition_code, "MF");
+assert.notStrictEqual(P.draw("Missionary").name, "Missionary");
+assert.strictEqual(P.draw("Missionary").composition_code, "MF");
 P.setRandom(Math.random);
 const again = new Set();
-for (let i = 0; i < 40; i++) again.add(P.draw("Missionary").name);
-assert(again.size > 1 && !again.has("Missionary"));
+let prev = "Missionary";
+for (let i = 0; i < 80; i++) {
+  const drawn = P.draw(prev);
+  assert.strictEqual(drawn.composition_code, "MF", drawn.name);
+  assert(!blocked.has(drawn.name), drawn.name);
+  assert.notStrictEqual(drawn.name, prev);
+  again.add(drawn.name);
+  prev = drawn.name;
+}
+assert(again.size > 1 && !again.has("Scissoring (tribadism)") && !again.has("Frot") && !again.has("Solo display (standing)"));
 
 console.log("69 cards in 20000 draws:", tally.shared, "· Until Orgasm on listed cards:", ((uo.until / uo.listed) * 100).toFixed(1) + "%");
 console.log("Question rate:", (qRate * 100).toFixed(1) + "%");
