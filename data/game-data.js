@@ -161,390 +161,1102 @@ window.GAME_DATA = {
       "name": "Scalp",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Rub": 1,
-        "Stroke": 1,
-        "Kiss": 1
+        "Massage": {
+          "level": 1,
+          "copies": 2
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 2
+        },
+        "Stroke": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Ear",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Lick": 2,
-        "Bite": 2
+        "Massage": {
+          "level": 1,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 1
+        },
+        "Bite": {
+          "level": 2,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Neck (front)",
       "who": "MF",
       "actions": {
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Suck": 3,
-        "Lick": 2,
-        "Raspberry": 2
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 2,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Neck (back)",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Suck": 3,
-        "Lick": 2,
-        "Raspberry": 2
+        "Massage": {
+          "level": 1,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 2,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Mouth",
       "who": "MF",
       "actions": {
-        "Tickle": 2,
-        "Rub": 2,
-        "Finger": 6,
-        "Kiss": 2,
-        "Lick": 4
+        "Tickle": {
+          "level": 2,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 2,
+          "copies": 1
+        },
+        "Finger": {
+          "level": 6,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 2,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 4,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Right Breast",
       "who": "MF",
       "actions": {
-        "Massage": 2,
-        "Massage With Lube": 4,
-        "Tickle": 2,
-        "Rub": 2,
-        "Kiss": 2,
-        "Suck": 6,
-        "Lick": 4,
-        "Bite": 4,
-        "Slap": 4,
-        "Pinch": 4,
-        "Raspberry": 4,
-        "Give Hickey": 4
+        "Massage": {
+          "level": 2,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 4,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 2,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 2,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 2,
+          "copies": 1
+        },
+        "Suck": {
+          "level": 6,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 4,
+          "copies": 1
+        },
+        "Bite": {
+          "level": 4,
+          "copies": 1
+        },
+        "Slap": {
+          "level": 4,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 4,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 4,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 4,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Left Breast",
       "who": "MF",
       "actions": {
-        "Massage": 2,
-        "Massage With Lube": 4,
-        "Tickle": 2,
-        "Rub": 2,
-        "Kiss": 2,
-        "Suck": 6,
-        "Lick": 4,
-        "Bite": 4,
-        "Slap": 4,
-        "Pinch": 4,
-        "Raspberry": 4,
-        "Give Hickey": 4
+        "Massage": {
+          "level": 2,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 4,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 2,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 2,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 2,
+          "copies": 1
+        },
+        "Suck": {
+          "level": 6,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 4,
+          "copies": 1
+        },
+        "Bite": {
+          "level": 4,
+          "copies": 1
+        },
+        "Slap": {
+          "level": 4,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 4,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 4,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 4,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Right Nipple",
       "who": "MF",
       "actions": {
-        "Massage": 2,
-        "Massage With Lube": 4,
-        "Tickle": 2,
-        "Rub": 2,
-        "Kiss": 2,
-        "Suck": 6,
-        "Lick": 4,
-        "Bite": 4,
-        "Pinch": 4,
-        "Raspberry": 4,
-        "Use Vibrator": 6,
-        "Give Hickey": 4
+        "Massage": {
+          "level": 2,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 4,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 2,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 2,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 2,
+          "copies": 2
+        },
+        "Suck": {
+          "level": 6,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 4,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 4,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 4,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 4,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 6,
+          "copies": 2
+        },
+        "Give Hickey": {
+          "level": 4,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Left Nipple",
       "who": "MF",
       "actions": {
-        "Massage": 2,
-        "Massage With Lube": 4,
-        "Tickle": 2,
-        "Rub": 2,
-        "Kiss": 2,
-        "Suck": 6,
-        "Lick": 4,
-        "Bite": 4,
-        "Pinch": 4,
-        "Raspberry": 4,
-        "Use Vibrator": 6,
-        "Give Hickey": 4
+        "Massage": {
+          "level": 2,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 4,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 2,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 2,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 2,
+          "copies": 2
+        },
+        "Suck": {
+          "level": 6,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 4,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 4,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 4,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 4,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 6,
+          "copies": 2
+        },
+        "Give Hickey": {
+          "level": 4,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Stomach",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Massage With Lube": 1,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Lick": 2,
-        "Slap": 2,
-        "Pinch": 2,
-        "Raspberry": 2,
-        "Give Hickey": 2
+        "Massage": {
+          "level": 1,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 1,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 1
+        },
+        "Slap": {
+          "level": 2,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 2,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 2,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 2,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Lower Back",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Massage With Lube": 1,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Raspberry": 2,
-        "Give Hickey": 2
+        "Massage": {
+          "level": 1,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 1,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 2,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 2,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Inner Right Thigh",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Lick": 2,
-        "Bite": 2,
-        "Slap": 2,
-        "Pinch": 2,
-        "Raspberry": 2,
-        "Give Hickey": 2
+        "Massage": {
+          "level": 1,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 2,
+          "copies": 1
+        },
+        "Slap": {
+          "level": 2,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 2,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 2,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 2,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Inner Left Thigh",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Lick": 2,
-        "Bite": 2,
-        "Slap": 2,
-        "Pinch": 2,
-        "Raspberry": 2,
-        "Give Hickey": 2
+        "Massage": {
+          "level": 1,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 2,
+          "copies": 1
+        },
+        "Slap": {
+          "level": 2,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 2,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 2,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 2,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Right Foot",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Massage With Lube": 2,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Suck": 3,
-        "Lick": 2,
-        "Pinch": 2,
-        "Give Hickey": 2
+        "Massage": {
+          "level": 1,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 2,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Suck": {
+          "level": 3,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 2,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 2,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Left Foot",
       "who": "MF",
       "actions": {
-        "Massage": 1,
-        "Massage With Lube": 2,
-        "Tickle": 1,
-        "Rub": 1,
-        "Kiss": 1,
-        "Suck": 3,
-        "Lick": 2,
-        "Pinch": 2,
-        "Give Hickey": 2
+        "Massage": {
+          "level": 1,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 2,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 1,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 1,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 1,
+          "copies": 1
+        },
+        "Suck": {
+          "level": 3,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 2,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 2,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 2,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Left Butt Cheek",
       "who": "MF",
       "actions": {
-        "Massage": 2,
-        "Massage With Lube": 4,
-        "Tickle": 2,
-        "Rub": 2,
-        "Kiss": 2,
-        "Lick": 4,
-        "Slap": 4,
-        "Pinch": 4,
-        "Raspberry": 4,
-        "Use Vibrator": 6,
-        "Give Hickey": 4
+        "Massage": {
+          "level": 2,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 4,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 2,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 2,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 2,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 4,
+          "copies": 1
+        },
+        "Slap": {
+          "level": 4,
+          "copies": 2
+        },
+        "Pinch": {
+          "level": 4,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 4,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 6,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 4,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Right Butt Cheek",
       "who": "MF",
       "actions": {
-        "Massage": 2,
-        "Massage With Lube": 4,
-        "Tickle": 2,
-        "Rub": 2,
-        "Kiss": 2,
-        "Lick": 4,
-        "Slap": 4,
-        "Pinch": 4,
-        "Raspberry": 4,
-        "Use Vibrator": 6,
-        "Give Hickey": 4
+        "Massage": {
+          "level": 2,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 4,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 2,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 2,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 2,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 4,
+          "copies": 1
+        },
+        "Slap": {
+          "level": 4,
+          "copies": 2
+        },
+        "Pinch": {
+          "level": 4,
+          "copies": 1
+        },
+        "Raspberry": {
+          "level": 4,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 6,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 4,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Clit",
       "who": "F",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Finger": 9,
-        "Kiss": 3,
-        "Suck": 9,
-        "Lick": 6,
-        "Use Vibrator": 9
+        "Massage": {
+          "level": 3,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke": {
+          "level": 3,
+          "copies": 1
+        },
+        "Finger": {
+          "level": 9,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 2
+        },
+        "Suck": {
+          "level": 9,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 6,
+          "copies": 2
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Outer Labia",
       "who": "F",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Finger": 9,
-        "Kiss": 3,
-        "Suck": 9,
-        "Lick": 6,
-        "Bite": 6,
-        "Pinch": 6,
-        "Use Vibrator": 9,
-        "Give Hickey": 6
+        "Massage": {
+          "level": 3,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke": {
+          "level": 3,
+          "copies": 1
+        },
+        "Finger": {
+          "level": 9,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 2
+        },
+        "Suck": {
+          "level": 9,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 6,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 6,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 6,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 6,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Vagina",
       "who": "F",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Finger": 9,
-        "Kiss": 3,
-        "Lick": 6,
-        "Use Vibrator": 9
+        "Massage": {
+          "level": 3,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke": {
+          "level": 3,
+          "copies": 1
+        },
+        "Finger": {
+          "level": 9,
+          "copies": 2
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 6,
+          "copies": 2
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Perenium",
       "who": "MF",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Stroke With Lube": 3,
-        "Kiss": 3,
-        "Pinch": 1,
-        "Use Vibrator": 9
+        "Massage": {
+          "level": 3,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke With Lube": {
+          "level": 3,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 1,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 2
+        }
       }
     },
     {
       "name": "Asshole",
       "who": "MF",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Finger": 9,
-        "Kiss": 3,
-        "Lick": 6,
-        "Use Vibrator": 9
+        "Massage": {
+          "level": 3,
+          "copies": 1
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 1
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 1
+        },
+        "Finger": {
+          "level": 9,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 1
+        },
+        "Lick": {
+          "level": 6,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Balls",
       "who": "M",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Stroke With Lube": 6,
-        "Kiss": 3,
-        "Suck": 9,
-        "Lick": 6,
-        "Bite": 6,
-        "Pinch": 6,
-        "Use Vibrator": 9,
-        "Give Hickey": 6
+        "Massage": {
+          "level": 3,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke With Lube": {
+          "level": 6,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 2
+        },
+        "Suck": {
+          "level": 9,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 6,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 6,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 6,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 6,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Penis Shaft",
       "who": "M",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Stroke With Lube": 6,
-        "Kiss": 3,
-        "Suck": 9,
-        "Lick": 6,
-        "Bite": 6,
-        "Pinch": 6,
-        "Use Vibrator": 9,
-        "Give Hickey": 6
+        "Massage": {
+          "level": 3,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 2
+        },
+        "Stroke": {
+          "level": 3,
+          "copies": 2
+        },
+        "Stroke With Lube": {
+          "level": 6,
+          "copies": 2
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 2
+        },
+        "Suck": {
+          "level": 9,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 6,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 6,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 6,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 1
+        },
+        "Give Hickey": {
+          "level": 6,
+          "copies": 1
+        }
       }
     },
     {
       "name": "Penis Tip",
       "who": "M",
       "actions": {
-        "Massage": 3,
-        "Massage With Lube": 6,
-        "Tickle": 3,
-        "Rub": 3,
-        "Stroke": 3,
-        "Stroke With Lube": 6,
-        "Kiss": 3,
-        "Suck": 9,
-        "Lick": 6,
-        "Bite": 6,
-        "Pinch": 6,
-        "Use Vibrator": 9
+        "Massage": {
+          "level": 3,
+          "copies": 2
+        },
+        "Massage With Lube": {
+          "level": 6,
+          "copies": 2
+        },
+        "Tickle": {
+          "level": 3,
+          "copies": 1
+        },
+        "Rub": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke": {
+          "level": 3,
+          "copies": 1
+        },
+        "Stroke With Lube": {
+          "level": 6,
+          "copies": 1
+        },
+        "Kiss": {
+          "level": 3,
+          "copies": 2
+        },
+        "Suck": {
+          "level": 9,
+          "copies": 2
+        },
+        "Lick": {
+          "level": 6,
+          "copies": 2
+        },
+        "Bite": {
+          "level": 6,
+          "copies": 1
+        },
+        "Pinch": {
+          "level": 6,
+          "copies": 1
+        },
+        "Use Vibrator": {
+          "level": 9,
+          "copies": 2
+        }
       }
     }
   ],
@@ -724,17 +1436,18 @@ window.GAME_DATA = {
       "part": "Together",
       "minSeconds": 30,
       "maxSeconds": 90,
-      "move": 0
+      "move": 0,
+      "copies": 3
     }
   ],
   "sex": {
     "positions": [
       {
         "name": "Missionary",
-        "weight": 0.16
+        "weight": 0.15
       },
       {
-        "name": "Oral",
+        "name": "Oral Only",
         "weight": 0.05
       },
       {
@@ -747,7 +1460,7 @@ window.GAME_DATA = {
       },
       {
         "name": "Doggy",
-        "weight": 0.14
+        "weight": 0.13
       },
       {
         "name": "Sideways",
@@ -762,16 +1475,24 @@ window.GAME_DATA = {
         "weight": 0.01
       },
       {
-        "name": "Handjobs",
-        "weight": 0.08
+        "name": "Handjobs Only",
+        "weight": 0.03
       },
       {
         "name": "In the Shower",
         "weight": 0.03
       },
       {
+        "name": "On the Couch (any position)",
+        "weight": 0.03
+      },
+      {
+        "name": "Try a brand new position",
+        "weight": 0.05
+      },
+      {
         "name": "Prone",
-        "weight": 0.11
+        "weight": 0.1
       }
     ],
     "modifiers": [

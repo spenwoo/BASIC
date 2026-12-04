@@ -62,6 +62,8 @@ for (const drinking of [false, true]) {
   assert(h.includes("A player with none left"));
   assert(h.includes("Your move stays locked to the first card you drew that turn"));
   assert(h.includes("50%") && h.includes("Until Orgasm"));
+  assert(h.includes("Either of you can draw") && h.includes("you do it together"));
+  assert(h.includes("in the deck more than once") && h.includes("<b>3</b> times"), "69 is in the deck 3 times");
   assert.strictEqual(h.includes("Drinking cards"), drinking);
 }
 assert(win.HowTo.render("## T\nHello {{nope}} {{minTiles}}", win.HowTo.values(D, L, {})).includes('htp-unknown" title="Unknown placeholder">{{nope}}'));
@@ -207,11 +209,28 @@ for (const [first, firstMove] of [["drink", 0], ["question", D.settings.question
   assert.strictEqual(L.applySkip({ spencer: 3 }, "becca", 1, blocked), null, "a missing count cannot skip");
 }
 
-// The 69 card: one more entry in each player's pool, so exactly as likely as any single foreplay card.
+// The 69 card is three copies in each player's deck: three times a single-copy card.
+// A sheet cell of 2 is two copies of that same card. Question and drink splits are unchanged.
+assert.strictEqual(D.sharedCards[0].copies, 3);
+const entryCopies = (part, action) => {
+  const v = byName[part].actions[action];
+  return v != null && typeof v === "object" ? v.copies : 1;
+};
+assert.strictEqual(entryCopies("Clit", "Lick"), 2);
+assert.strictEqual(entryCopies("Clit", "Massage"), 1);
+assert.strictEqual(byName["Clit"].actions.Lick.level, 6);
+assert.strictEqual(byName["Neck (front)"].actions.Suck, undefined);
+assert.strictEqual(byName["Neck (back)"].actions.Suck, undefined);
+assert(D.untilOrgasm.cards.some((c) => entryCopies(c.part, c.action) === 2), "a two-copy card can still roll Until Orgasm");
+const posNames = D.sex.positions.map((p) => p.name);
+for (const name of ["Oral Only", "Handjobs Only", "On the Couch (any position)", "Try a brand new position"]) assert(posNames.includes(name), name);
+assert(!posNames.includes("Oral") && !posNames.includes("Handjobs"));
 for (const p of [M, F]) {
   const partner = p === M ? F : M;
   const pool = L.foreplayCells(D, partner.gender);
+  const total = pool.reduce((s, c) => s + c.copies, 0);
   assert.strictEqual(pool.filter((c) => c.shared).length, D.sharedCards.length);
+  assert.strictEqual(pool.find((c) => c.shared).copies, 3);
   const n = 300000, got = {};
   for (let i = 0; i < n; i++) {
     const c = L.drawCard(D, p, []);
@@ -219,7 +238,57 @@ for (const p of [M, F]) {
   }
   const actions = Object.values(got).reduce((x, y) => x + y, 0);
   assert.strictEqual(Object.keys(got).length, pool.length, "every card in the pool comes up");
-  assert(Math.abs(got["69|Together"] / actions - 1 / pool.length) < 0.25 / pool.length, `69 for ${p.name}: ${got["69|Together"] / actions} vs ${1 / pool.length}`);
+  const rate69 = got["69|Together"] / actions;
+  assert(Math.abs(rate69 - 3 / total) < 0.25 * (3 / total), `69 for ${p.name}: ${rate69} vs ${3 / total}`);
+  const single = pool.find((c) => !c.shared && c.copies === 1);
+  const twice = pool.find((c) => !c.shared && c.copies === 2);
+  const ratio = got[twice.action + "|" + twice.part] / got[single.action + "|" + single.part];
+  assert(Math.abs(ratio - 2) < 0.35, `${p.name} two-copy/one-copy ${ratio}`);
+}
+// Copies only change the draw. Until Orgasm is still one roll on that card, and a recent card drops every copy.
+{
+  const deck = {
+    ...D,
+    questions: [],
+    drinks: [],
+    sharedCards: [{ action: "69", part: "Together", minSeconds: 30, maxSeconds: 90, move: 0, copies: 3 }],
+    bodyParts: [{ name: "Clit", who: "F", actions: { Lick: { level: 6, copies: 2 }, Kiss: { level: 3, copies: 1 } } }],
+    settings: { ...D.settings, questionChance: 0 },
+    untilOrgasm: { chance: 0.5, cards: [{ part: "Clit", action: "Lick" }] },
+  };
+  const counts = { Lick: 0, Kiss: 0, "69": 0 };
+  let until = 0;
+  const N = 60000;
+  for (let i = 0; i < N; i++) {
+    const c = L.drawCard(deck, M, [], { tile: 35 });
+    assert.strictEqual(c.type, "action");
+    counts[c.action]++;
+    if (c.action === "Lick") {
+      assert.strictEqual(c.level, 6);
+      if (c.untilOrgasm) { until++; assert.strictEqual(c.seconds, null); }
+    } else if (c.action === "Kiss") assert.strictEqual(c.untilOrgasm, undefined);
+    else {
+      assert.deepStrictEqual([c.action, c.part, c.move, c.modifier, c.untilOrgasm], ["69", "Together", 0, undefined, undefined]);
+    }
+  }
+  const close = (got, exp, msg) => assert(Math.abs(got - exp) < 0.02, `${msg}: ${got} vs ${exp}`);
+  close(counts.Lick / N, 2 / 6, "lick");
+  close(counts.Kiss / N, 1 / 6, "kiss");
+  close(counts["69"] / N, 3 / 6, "69");
+  close(until / counts.Lick, 0.5, "until orgasm on a two-copy card");
+  const fresh = { Kiss: 0, "69": 0 };
+  for (let i = 0; i < 20000; i++) {
+    const c = L.drawCard(deck, M, ["A:Lick|Clit"]);
+    assert.notStrictEqual(c.action, "Lick");
+    fresh[c.action]++;
+  }
+  close(fresh.Kiss / 20000, 1 / 4, "kiss after lick is out");
+  close(fresh["69"] / 20000, 3 / 4, "69 after lick is out");
+  const byWeight = L.foreplayCells({ ...deck, sharedCards: [{ action: "69", part: "Together", minSeconds: 30, maxSeconds: 90, move: 0, weight: 3 }] }, "F");
+  assert.strictEqual(byWeight.find((c) => c.shared).copies, 3);
+  const legacy = L.drawCard({ ...deck, sharedCards: [], bodyParts: [{ name: "Ear", who: "MF", actions: { Kiss: 4 } }], untilOrgasm: { chance: 0, cards: [] } }, M, []);
+  assert.strictEqual(legacy.action, "Kiss");
+  assert.strictEqual(legacy.level, 4);
 }
 const sixtyNine = { ...D, questions: [], sharedCards: [{ ...D.sharedCards[0] }] };
 const secs69 = new Set();
