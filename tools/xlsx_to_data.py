@@ -10,12 +10,15 @@ Sheets are read by their header text, not fixed cell positions, so new rows
 (body parts, positions, questions) and new columns (actions, modifiers) are
 picked up automatically as long as the layout stays the same:
 
-  Actions       A = body part, B = who (MF / M / F), C.. = one column per action,
-                "X" marks an allowed combo. Rows whose column A starts with
+  Actions       A = body part, B = who (MF / M / F), C.. = one column per action.
+                A cell is how many copies of that part/action are in the deck:
+                blank means the card does not exist, 1 is one copy, 2 is two.
+                (An old "X" is read as one copy.) Rows whose column A starts with
                 "Short Time" / "Long Time" hold min / max seconds per action.
-                Rows whose column A is "Squares 10-20" / "Squares 30+" (tile
+                Rows whose column A is "Squares 1-10" / "Squares 26+" (tile
                 numbers, inclusive) are card modifiers: B = modifier text,
                 "X" under an action = the modifier can go with that action.
+                Copy counts do not change add-ons, levels, or timers.
   Level Matrix  Same body parts x actions grid, each cell a level number. A row whose
                 name is spelled slightly differently from the Actions tab (swapped
                 letters, e.g. "Perinuem" / "Perineum") is still matched, with a warning.
@@ -107,7 +110,7 @@ DEFAULT_UNTIL_ORGASM = {
 }
 
 DEFAULT_SHARED_CARDS = [
-    {"action": "69", "part": "Together", "minSeconds": 30, "maxSeconds": 90, "move": 0},
+    {"action": "69", "part": "Together", "minSeconds": 30, "maxSeconds": 90, "move": 0, "copies": 3},
 ]
 
 
@@ -126,6 +129,23 @@ def num(v):
 
 def clean_num(x):
     return int(x) if x is not None and float(x).is_integer() else x
+
+
+def copy_count(raw, where, warnings):
+    """Copies of one body-part/action card. None means the card does not exist."""
+    if raw is None or text(raw) == "":
+        return None
+    if text(raw).upper() == "X":
+        warnings.append(f"{where}: 'X' is not a copy count (blank, 1, or 2); counting it as 1")
+        return 1
+    n = num(raw)
+    if n is None or n <= 0 or not float(n).is_integer():
+        warnings.append(f"{where}: {raw!r} is not blank, 1, or 2, so that card was skipped")
+        return None
+    copies = int(n)
+    if copies not in (1, 2):
+        warnings.append(f"{where}: copy count {copies} is not 1 or 2; using {copies}")
+    return copies
 
 
 def header_cols(ws, start_col):
@@ -212,7 +232,9 @@ def read_actions(wb, warnings):
             who = "MF"
         cells = {}
         for name, c in action_cols.items():
-            if text(ws.cell(r, c).value).upper() != "X":
+            where = f"Actions!{ws.cell(r, c).coordinate}"
+            copies = copy_count(ws.cell(r, c).value, where, warnings)
+            if copies is None:
                 continue
             level = None
             row = level_row(label)
@@ -221,7 +243,7 @@ def read_actions(wb, warnings):
             if level is None:
                 level = 1
                 warnings.append(f"No level for '{name} {label}' in Level Matrix, defaulting to 1")
-            cells[name] = clean_num(level)
+            cells[name] = {"level": clean_num(level), "copies": copies}
         if cells:
             body_parts.append({"name": label, "who": who, "actions": cells})
 
@@ -326,8 +348,9 @@ def main():
     OUT.write_text(header + PREFIX + json.dumps(data, indent=2, ensure_ascii=False) + ";\n", encoding="utf-8")
 
     cells = sum(len(b["actions"]) for b in body_parts)
+    copies = sum(v["copies"] for b in body_parts for v in b["actions"].values())
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(body_parts)} body parts, {len(actions)} actions, "
-          f"{cells} foreplay cards, {len(data['questions'])} questions, "
+          f"{cells} foreplay cards ({copies} copies), {len(data['questions'])} questions, "
           f"{len(data['sex']['positions'])} positions x {len(data['sex']['modifiers'])} modifiers, "
           f"{len(card_modifiers)} card modifiers, {len(stakes)} stakes, {len(data['drinks'])} drinking cards")
     for w in warnings:

@@ -27,6 +27,7 @@ For question cards there is no timer: you **both** answer the question. When you
 **We're both done · move on**. The drawer moves **{{questionMove}} spaces**.
 Some clit and vagina cards have a **{{untilOrgasmPct}}** chance of **Until Orgasm**: no timer, just tap **Done** when it's done.
 Either of you can draw the **69** card: you do it together, on a timer, and nobody moves.
+Some cards are in the deck more than once, and the **69** card is in **{{sixtyNineCopies}}** times.
 
 ## Skips
 Each of you gets **{{skips}} skips** per game. Don't like your card? Tap **Skip** before its timer starts:

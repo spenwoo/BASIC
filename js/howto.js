@@ -31,7 +31,7 @@
     }
 
     const usedLevels = new Set();
-    D.bodyParts.forEach((bp) => Object.values(bp.actions).forEach((lv) => usedLevels.add(String(lv))));
+    D.bodyParts.forEach((bp) => Object.values(bp.actions).forEach((lv) => usedLevels.add(String(lv != null && typeof lv === "object" ? lv.level : lv))));
     const levels = Object.keys(s.moveRanges || {}).sort((x, y) => x - y);
     const moveRows = levels.map((lv) => {
       const [lo, hi] = s.moveRanges[lv];
@@ -45,9 +45,11 @@
     };
     const cardLine = (p) => {
       const q = partner(p);
-      const n = L.foreplayCells(D, q.gender).length;
+      const cells = L.foreplayCells(D, q.gender);
+      const n = cells.reduce((t, c) => t + (c.copies || 1), 0);
       return `<li><b style="color:${p.color}">${esc(p.name)}</b> draws cards for <b style="color:${q.color}">${esc(q.name)}</b>'s body (${n} possible cards) and does the action to ${esc(q.name)}.</li>`;
     };
+    const sixtyNine = (D.sharedCards || []).find((c) => c.action === "69");
 
     return {
       flags: { drinking, addOns: addOns.length > 0 },
@@ -64,6 +66,7 @@
         stakeCount: D.stakes.length, positionCount: D.sex.positions.length, finaleModifierCount: D.sex.modifiers.length,
         drinkCount: (D.drinks || []).length,
         untilOrgasmPct: pct((D.untilOrgasm && D.untilOrgasm.chance) ?? 0.5),
+        sixtyNineCopies: sixtyNine ? L.copiesOf(sixtyNine) : 1,
         tooSoonWinner: (D.players.find((p) => p.id === s.cameTooSoonWinner) || b).name,
       },
       blocks: {

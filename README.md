@@ -137,10 +137,10 @@ Reload the page after editing.
 | `players` | Names, gender (`M`/`F`, used to filter cards), and colour for each player. |
 | `settings` | `questionChance` (0.10 = 10%), `questionMove`, `skipsPerGame` (3), `cardModifierChance` (0.20: the chance of each add-on that covers the drawer's tile), `drinkingModeOdds` (`drink` / `question` / `action` chances while Drinking Mode is on, normalised if they don't add up to 1), `minTiles`/`maxTiles`, `minLadders`/`maxLadders`, `minChutes`/`maxChutes` (each board picks both counts at random, independently), `timeRoundTo` (seconds), `countdownSeconds`, `moveRanges` (see below), `cameTooSoonWinner` (the player id who wins when **Came too soon** ends a game early; `becca`). |
 | `actions` | Each action with `minSeconds`/`maxSeconds`. A card's time is random in that range (inclusive), rounded to the nearest `timeRoundTo`. |
-| `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: the allowed actions mapped to their **level**. Higher level = more spaces moved. Levels aren't shown on cards. |
+| `bodyParts` | Each body part, whose body it is (`who`: `MF`, `M`, `F`), and `actions`: each allowed action mapped to `{level, copies}`. `level` is how far the card moves. `copies` is how many times that card is in the deck (1 or 2 from the sheet). A 2 is twice as likely as a 1. Levels aren't shown on cards, and a 2 is still one card. |
 | `cardModifiers` | Add-ons for foreplay cards: `text`, the tile range `minTile`–`maxTile` (inclusive; `maxTile: null` = no limit), and the `actions` it can go with. |
 | `untilOrgasm` | `chance` (0.5) and `cards` (`part` + `action` pairs). Each listed card gets its own roll for "Until Orgasm", separate from the add-on roll, so both can appear. An Until Orgasm card has no countdown or timer: tap **Done**. Its move is unchanged. Not in the spreadsheet, so the converter keeps it. |
-| `sharedCards` | Foreplay cards either player can draw, done together (the **69** card): `action`, `part` (shown under it), `minSeconds`/`maxSeconds`, `move` (0). Each one is one more entry in both players' card pools, so it's exactly as likely as any single foreplay card. Not in the spreadsheet, so the converter keeps it. |
+| `sharedCards` | Foreplay cards either player can draw, done together (the **69** card): `action`, `part` (shown under it), `minSeconds`/`maxSeconds`, `move` (0), and `copies` (or `weight`). The 69 card's `copies` is 3, so it is three times as likely as one ordinary single-copy action card, in both players' decks. Not in the spreadsheet, so the converter keeps it. |
 | `questions` | List of question strings. |
 | `drinks` | Drinking Mode cards; each is equally likely. Not in the spreadsheet, so the converter keeps this list. |
 | `sex.positions` / `sex.modifiers` | Each with a `weight`. The chance of a position+modifier combo is `position.weight × modifier.weight` (same as the spreadsheet's Positions grid). Weights don't need to add up to 1. |
@@ -183,7 +183,7 @@ question rate, position weights) and prints the average move per level.
 
 ## How the spreadsheet is interpreted
 
-- **Actions tab:** cards are every `X` in the body part × action grid (rows 2–26).
+- **Actions tab:** each cell in the body part × action grid (rows 2–26) is how many copies of that card are in the deck. Blank means the card does not exist. A 1 is one copy and a 2 is two, so a 2 is `2 / (total copies)` of the action draws and a 1 is `1 / (total copies)`. The copy count does not change the card's level, timer, add-ons, or Until Orgasm roll.
   The drawer performs the action on their partner, so column B is matched against
   the *partner's* gender: Spencer draws `MF` and `F` rows (Becca's body), Becca
   draws `MF` and `M` rows (Spencer's body). The min/max time rows are rows 28–29 ("Short Time" / "Long Time"), below a blank row 27.
@@ -199,11 +199,10 @@ question rate, position weights) and prints the average move per level.
   - Compatibility is by action only; the sheet has no body-part column for add-ons.
 - **Level Matrix:** gives the level for each card. A missing level is a warning and defaults to 1 (today only Pinch on
   Perenium). Rows whose names differ from the Actions tab only by swapped letters are still matched, with a warning.
-  Levels present without an `X` are ignored.
+  Levels present without a copy count are ignored.
 - **Spaces moved:** uniform within the level's range in `settings.moveRanges` (table above).
 - **Card times:** random within the action's min/max, rounded to the nearest 10 seconds (minimum 10).
 - **Questions:** level 1, flat 2 spaces, no timer.
-- **Positions:** cell chance = row `Chance` (column J) × column `Chance` (row 13), exactly what the
-  sheet's formulas compute. "No Modifiers" is shown as "No modifiers".
+- **Positions:** cell chance = the row's `Chance` × the column's `Chance` (the row and column labelled Chance; the formulas point at them). "No Modifiers" is shown as "No modifiers".
 - **Game Stakes:** column A, every stake equally likely. Edit the tab and regenerate, or edit `stakes` directly.
 - Recently drawn cards (last 30) are avoided so repeats are rare.

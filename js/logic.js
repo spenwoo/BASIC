@@ -24,19 +24,42 @@
   }
 
   /**
+   * Copies of one deck entry. `copies` wins, then `weight`, then 1.
+   * A level stored as a bare number (older data) is one copy.
+   */
+  function copiesOf(entry) {
+    const raw = entry != null && typeof entry === "object" ? (entry.copies ?? entry.weight) : undefined;
+    const n = Number(raw ?? 1);
+    return Number.isFinite(n) && n > 0 ? n : 1;
+  }
+
+  function levelOf(entry) {
+    return entry != null && typeof entry === "object" ? entry.level : entry;
+  }
+
+  /**
    * Every allowed body part x action cell whose "who" column includes the gender (or all cells
    * if gender is null), plus one entry per shared card (sharedCards), which anyone can draw.
+   * Each cell's `copies` is how many times it sits in the deck. A draw picks by those copies,
+   * so a 2 is twice a 1, and the 69 card (copies 3) is three times a single copy.
    */
   function foreplayCells(data, gender) {
     const cells = [];
     for (const bp of data.bodyParts) {
       if (gender && !bp.who.includes(gender)) continue;
       for (const action in bp.actions) {
-        cells.push({ part: bp.name, who: bp.who, action, level: bp.actions[action] });
+        const entry = bp.actions[action];
+        cells.push({ part: bp.name, who: bp.who, action, level: levelOf(entry), copies: copiesOf(entry) });
       }
     }
-    for (const c of data.sharedCards || []) cells.push({ ...c, who: "MF", level: null, shared: true });
+    for (const c of data.sharedCards || []) {
+      cells.push({ ...c, who: "MF", level: null, shared: true, copies: copiesOf(c) });
+    }
     return cells;
+  }
+
+  function pickCell(cells) {
+    return weightedPick(cells, (c) => c.copies ?? 1);
   }
 
   /** The cell's own time range for shared cards, otherwise its action's. */
@@ -153,7 +176,7 @@
     const receiver = partnerOf(data, player);
     const cells = foreplayCells(data, receiver.gender);
     const fresh = cells.filter((c) => !recent.includes("A:" + c.action + "|" + c.part));
-    const cell = pick(fresh.length ? fresh : cells);
+    const cell = pickCell(fresh.length ? fresh : cells);
     return actionCard(data, cell, receiver, opts && opts.tile);
   }
 
@@ -178,7 +201,7 @@
 
   /** Quick-roll foreplay: any cell, with the receiving player chosen to match the row's gender. */
   function quickForeplay(data) {
-    const cell = pick(foreplayCells(data, null));
+    const cell = pickCell(foreplayCells(data, null));
     const eligible = data.players.filter((p) => cell.who.includes(p.gender));
     const receiver = pick(eligible.length ? eligible : data.players);
     const card = actionCard(data, cell, receiver, null);
@@ -323,7 +346,7 @@
   }
 
   const api = {
-    setRandom, randInt, pick, weightedPick, foreplayCells, randomSeconds, moveForLevel, partnerOf,
+    setRandom, randInt, pick, weightedPick, copiesOf, foreplayCells, randomSeconds, moveForLevel, partnerOf,
     cardKey, drawOdds, modifiersForTile, rollCardModifier, rollUntilOrgasm, drawCard, lockMove, applySkip, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
