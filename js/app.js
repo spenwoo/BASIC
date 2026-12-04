@@ -182,11 +182,13 @@
       <p class="kicker red">Quick Roll · Sex</p>
       <div class="finale">${finaleHTML(s)}</div>
       <div class="modal-buttons">
+        ${showMeHTML(s.position)}
         <button class="btn btn-red" id="m-again">Roll again</button>
         <button class="btn btn-ghost" id="m-close">Close</button>
       </div>`;
     $("m-again").onclick = quickSex;
     $("m-close").onclick = closeModal;
+    bindShowMe();
   }
 
   /* ---------- game lifecycle ---------- */
@@ -292,6 +294,30 @@
   }
   $("btn-howto").addEventListener("click", () => openHowTo("menu"));
   $("btn-howto-back").addEventListener("click", () => show(howtoReturn));
+
+  let poseFrom = "menu";
+  function openPose() {
+    const active = document.querySelector(".screen.active");
+    const name = active ? active.id.replace(/^screen-/, "") : "menu";
+    if (name !== "pose") poseFrom = name;
+    showPose(Poses.draw(null));
+  }
+  function showPose(pose) {
+    if (!pose) return;
+    const cat = window.POSE_CATALOG || {};
+    const people = (pose.people || []).length;
+    $("pose-body").innerHTML = `
+      <h3 class="pose-name">${esc(pose.name)}</h3>
+      ${Poses.figure(pose)}
+      ${people > 1 ? `<p class="muted pose-note">Each colour is one person.</p>` : ""}
+      <button class="btn btn-ghost" id="btn-pose-skip" type="button">Skip</button>
+      <div class="pose-copy">${pose.description.split(/\n\n+/).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+      <p class="muted pose-credit">Positions from the <a href="${esc(cat.url || "")}">${esc(cat.title || "Erotic Pose Catalog")}</a> by ${esc(cat.author || "Ethnic Erotic")}, ${esc(cat.license || "CC BY 4.0")}.</p>`;
+    $("btn-pose-skip").onclick = () => showPose(Poses.draw(pose.name));
+    show("pose");
+    $("pose-body").scrollTop = 0;
+  }
+  $("btn-pose-back").addEventListener("click", () => show(poseFrom));
 
   /* ---------- settings ---------- */
 
@@ -841,10 +867,22 @@
     slot.innerHTML = finaleHTML(result);
     Sound.done();
     $("win-buttons").innerHTML = `
+      ${showMeHTML(result.position)}
       <button class="btn btn-primary" id="m-again">Play again</button>
       <button class="btn btn-ghost" id="m-menu">Main menu</button>`;
+    bindShowMe();
     $("m-again").onclick = () => { closeModal(); $("btn-start").click(); };
     $("m-menu").onclick = () => { closeModal(); game = null; show("menu"); };
+  }
+
+  /** Only the "try a new position" result offers the catalog. Other finales stay as they are. */
+  function showMeHTML(position) {
+    const ready = window.Poses && Poses.wantsCatalog(position) && window.POSE_CATALOG && (POSE_CATALOG.poses || []).length;
+    return ready ? `<button class="btn btn-primary" id="m-show-pose" type="button">Show me!</button>` : "";
+  }
+  function bindShowMe() {
+    const btn = $("m-show-pose");
+    if (btn) btn.onclick = openPose;
   }
 
   function finaleHTML(s, spinning) {

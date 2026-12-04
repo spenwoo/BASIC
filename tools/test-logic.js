@@ -356,6 +356,38 @@ assert.deepStrictEqual(L.applyMove(b, 1, 3).end, 15);
 assert.deepStrictEqual(L.applyMove(b, 17, 3).end, 9);
 assert.strictEqual(L.applyMove(b, 27, 6).won, true);
 
+// Pose catalog: only the "new position" finale opens it. Stick figures, no photos.
+const poseWin = {};
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "data", "pose-catalog.js"), "utf8"))(poseWin);
+new Function("window", fs.readFileSync(path.join(__dirname, "..", "js", "poses.js"), "utf8"))(poseWin);
+const P = poseWin.Poses;
+const catalog = poseWin.POSE_CATALOG;
+assert.strictEqual(P.wantsCatalog("Try a brand new position"), true);
+assert.strictEqual(P.wantsCatalog("  choose a new position "), true);
+assert.strictEqual(P.wantsCatalog("CHOOSE A NEW POSITION"), true);
+for (const name of ["Missionary", "Oral Only", "On the Couch (any position)", "Prone", "Handjobs Only", ""]) {
+  assert.strictEqual(P.wantsCatalog(name), false, name);
+}
+assert.strictEqual(catalog.license, "CC BY 4.0");
+assert.strictEqual(catalog.poses.length, 226);
+const poseNames = new Set();
+for (const pose of catalog.poses) {
+  assert(pose.name && pose.description && !pose.description.includes("On camera") && !pose.description.includes("AI design"), pose.name);
+  assert(!poseNames.has(pose.name), pose.name);
+  poseNames.add(pose.name);
+  assert(pose.people.length >= 1 && pose.people.length <= 5, pose.name);
+  for (const person of pose.people) assert.strictEqual(person.points.length, 17, pose.name);
+  const svg = P.figure(pose);
+  assert(svg.includes("<line ") && svg.includes("<svg ") && !svg.includes("<image") && !/https?:/i.test(svg), pose.name);
+}
+P.setRandom(() => 0);
+assert.strictEqual(P.draw(null).name, catalog.poses[0].name);
+assert.notStrictEqual(P.draw(catalog.poses[0].name).name, catalog.poses[0].name);
+P.setRandom(Math.random);
+const again = new Set();
+for (let i = 0; i < 40; i++) again.add(P.draw("Missionary").name);
+assert(again.size > 1 && !again.has("Missionary"));
+
 console.log("69 cards in 20000 draws:", tally.shared, "· Until Orgasm on listed cards:", ((uo.until / uo.listed) * 100).toFixed(1) + "%");
 console.log("Question rate:", (qRate * 100).toFixed(1) + "%");
 console.log("Foreplay cards drawn from tile 15 with an add-on:", ((modded / actionsAt15) * 100).toFixed(1) + "%");
