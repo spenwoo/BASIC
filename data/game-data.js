@@ -969,7 +969,7 @@ window.GAME_DATA = {
           "secondHalfCopies": 3
         },
         "Stroke": {
-          "level": 1,
+          "level": 2,
           "copies": 2,
           "secondHalfCopies": 3
         },
@@ -1020,7 +1020,7 @@ window.GAME_DATA = {
           "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 1,
+          "level": 2,
           "copies": 1,
           "secondHalfCopies": 1
         },
@@ -1127,7 +1127,7 @@ window.GAME_DATA = {
           "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 1,
+          "level": 3,
           "copies": 1,
           "secondHalfCopies": 1
         },
@@ -1209,7 +1209,7 @@ window.GAME_DATA = {
           "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 1,
+          "level": 6,
           "copies": 1,
           "secondHalfCopies": 1
         },
@@ -1270,7 +1270,7 @@ window.GAME_DATA = {
           "secondHalfCopies": 3
         },
         "Stroke": {
-          "level": 1,
+          "level": 6,
           "copies": 2,
           "secondHalfCopies": 3
         },
@@ -1331,7 +1331,7 @@ window.GAME_DATA = {
           "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 1,
+          "level": 6,
           "copies": 1,
           "secondHalfCopies": 1
         },
