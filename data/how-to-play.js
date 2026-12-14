@@ -26,6 +26,7 @@ On foreplay cards the drawer always acts *on their partner*:
 For question cards there is no timer: you **both** answer the question. When you're both done, tap
 **We're both done · move on**. The drawer moves **{{questionMove}} spaces**.
 Some clit and vagina cards have a **{{untilOrgasmPct}}** chance of **Until Orgasm**: no timer, just tap **Done** when it's done.
+On **Massage** and **Stroke**, a **{{withLubePct}}** chance adds **with lube**, except the scalp, ears, and the back of the neck. That roll stands on its own, so it can stack with an add-on or Until Orgasm.
 Either of you can draw the **69** card: you do it together, on a timer, and nobody moves.
 Some cards are in the deck more than once, and the **69** card is in **{{sixtyNineCopies}}** times.
 

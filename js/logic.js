@@ -37,19 +37,45 @@
     return entry != null && typeof entry === "object" ? entry.level : entry;
   }
 
+  /** Past the halfway tile (tile count / 2). The halfway tile itself stays on the first matrix. */
+  function pastHalfway(tile, tiles) {
+    return tile != null && tiles != null && tile > tiles / 2;
+  }
+
+  /**
+   * Copies for this half of the board. `secondHalfCopies` is the Second Half Matrix.
+   * A card without that field keeps one weight the whole game. An explicit 0 is not in that half.
+   */
+  function copiesForHalf(entry, past) {
+    if (entry == null || typeof entry !== "object") return copiesOf(entry);
+    if (past && Object.prototype.hasOwnProperty.call(entry, "secondHalfCopies")) {
+      const n = Number(entry.secondHalfCopies);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    if (!past && Object.prototype.hasOwnProperty.call(entry, "copies")) {
+      const n = Number(entry.copies);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    return copiesOf(entry);
+  }
+
   /**
    * Every allowed body part x action cell whose "who" column includes the gender (or all cells
    * if gender is null), plus one entry per shared card (sharedCards), which anyone can draw.
    * Each cell's `copies` is how many times it sits in the deck. A draw picks by those copies,
    * so a 2 is twice a 1, and the 69 card (copies 3) is three times a single copy.
+   * opts.tile and opts.tiles pick the half: past tiles/2, that draw uses secondHalfCopies.
    */
-  function foreplayCells(data, gender) {
+  function foreplayCells(data, gender, opts) {
+    const past = pastHalfway(opts && opts.tile, opts && opts.tiles);
     const cells = [];
     for (const bp of data.bodyParts) {
       if (gender && !bp.who.includes(gender)) continue;
       for (const action in bp.actions) {
         const entry = bp.actions[action];
-        cells.push({ part: bp.name, who: bp.who, action, level: levelOf(entry), copies: copiesOf(entry) });
+        const copies = copiesForHalf(entry, past);
+        if (copies <= 0) continue;
+        cells.push({ part: bp.name, who: bp.who, action, level: levelOf(entry), copies });
       }
     }
     for (const c of data.sharedCards || []) {
@@ -134,6 +160,18 @@
   }
 
   /**
+   * Separate roll (withLube.chance) on Massage and Stroke, except the listed parts.
+   * Independent of tile add-ons and Until Orgasm, so all three can land together.
+   */
+  function rollWithLube(data, cell) {
+    const w = data.withLube;
+    if (!w || cell.shared) return false;
+    if (!(w.actions || []).includes(cell.action)) return false;
+    if ((w.excludedParts || []).includes(cell.part)) return false;
+    return rand() < (w.chance ?? 0.5);
+  }
+
+  /**
    * An action card for the cell. "Until Orgasm" cards have no timer (seconds is null);
    * shared cards move their own `move` (default 0).
    */
@@ -152,6 +190,7 @@
     const modifier = rollCardModifier(data, cell.action, tile);
     if (modifier) card.modifier = modifier;
     if (rollUntilOrgasm(data, cell)) { card.untilOrgasm = true; card.seconds = null; }
+    if (rollWithLube(data, cell)) card.withLube = true;
     return card;
   }
 
@@ -161,6 +200,8 @@
    * list of recent card keys to avoid repeats. With opts.drinking, some draws are
    * drinking cards (every value equally likely, no move, no timer). opts.tile is
    * the drawer's tile, which decides the card modifiers that can apply.
+   * opts.tiles is that game's board length: past tiles/2, this player's draw uses
+   * the second-half weights. The other player's tile is not consulted.
    */
   function drawCard(data, player, recent, opts) {
     const s = data.settings;
@@ -174,7 +215,8 @@
       return { type: "question", text, level: 1, move: s.questionMove };
     }
     const receiver = partnerOf(data, player);
-    const cells = foreplayCells(data, receiver.gender);
+    let cells = foreplayCells(data, receiver.gender, opts);
+    if (!cells.length) cells = foreplayCells(data, receiver.gender);
     const fresh = cells.filter((c) => !recent.includes("A:" + c.action + "|" + c.part));
     const cell = pickCell(fresh.length ? fresh : cells);
     return actionCard(data, cell, receiver, opts && opts.tile);
@@ -347,7 +389,7 @@
 
   const api = {
     setRandom, randInt, pick, weightedPick, copiesOf, foreplayCells, randomSeconds, moveForLevel, partnerOf,
-    cardKey, drawOdds, modifiersForTile, rollCardModifier, rollUntilOrgasm, drawCard, lockMove, applySkip, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
+    cardKey, drawOdds, modifiersForTile, rollCardModifier, rollUntilOrgasm, rollWithLube, drawCard, lockMove, applySkip, quickForeplay, rollSex, rollStake, generateBoard, jumpCounts, applyMove, tileCenter, boardSize, trackPath, GEOM,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Logic = api;
