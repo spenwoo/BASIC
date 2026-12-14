@@ -561,7 +561,7 @@
   }
 
   function drawFor(p) {
-    commitCard(p, L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id] }));
+    commitCard(p, L.drawCard(D, p, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[p.id], tiles: game.board.tiles }));
   }
 
   /**
@@ -573,7 +573,7 @@
     const drawer = current();
     skipsLeft(skipperId);
     if (game.skips[skipperId] == null) game.skips[skipperId] = SKIPS;
-    const redraw = L.drawCard(D, drawer, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[drawer.id] });
+    const redraw = L.drawCard(D, drawer, game.recent, { drinking: Settings.get("drinkingMode"), tile: game.positions[drawer.id], tiles: game.board.tiles });
     const result = L.applySkip(game.skips, skipperId, game.pending.move, redraw);
     if (!result) return;
     game.skips = result.skips;
@@ -583,7 +583,8 @@
     commitCard(drawer, result.card);
   }
 
-  const actionName = (card) => card.action + (card.untilOrgasm ? " Until Orgasm" : "");
+  const actionLabel = (card) => card.action + (card.withLube ? " with lube" : "");
+  const actionName = (card) => actionLabel(card) + (card.untilOrgasm ? " Until Orgasm" : "");
   const lockedChip = (card) => `<span class="chip move locked">Move: ${card.move} (locked from first card)</span>`;
 
   function cardFrontHTML(card, opts) {
@@ -615,7 +616,7 @@
     return `
       <p class="kicker">${opts.quick ? "Quick Roll · " : ""}Foreplay</p>
       <p class="card-who">${who}</p>
-      <p class="card-action">${esc(card.action)}</p>
+      <p class="card-action">${esc(actionLabel(card))}</p>
       ${card.untilOrgasm ? '<p class="card-until">Until Orgasm</p>' : ""}
       <p class="card-part">${card.shared ? esc(card.part) : `${esc(possessive(receiver.name))} ${esc(card.part)}`}</p>
       ${card.modifier ? `<p class="card-modifier"><span>Add-on</span>${esc(card.modifier)}</p>` : ""}
@@ -705,8 +706,8 @@
     const giver = partnerOf(receiver);
     ts.style.setProperty("--c", giver.color);
     $("timer-label").innerHTML = (card.shared
-      ? `<b>${esc(giver.name)} &amp; ${esc(receiver.name)}</b>: ${esc(card.action)}`
-      : `<b>${esc(giver.name)}</b>: ${esc(card.action)} · ${esc(possessive(receiver.name))} ${esc(card.part)}`) +
+      ? `<b>${esc(giver.name)} &amp; ${esc(receiver.name)}</b>: ${esc(actionLabel(card))}`
+      : `<b>${esc(giver.name)}</b>: ${esc(actionLabel(card))} · ${esc(possessive(receiver.name))} ${esc(card.part)}`) +
       (card.modifier ? `<span class="timer-modifier">${esc(card.modifier)}</span>` : "");
     const ring = $("ring-fg");
     const num = $("ring-num");

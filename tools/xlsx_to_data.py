@@ -10,11 +10,15 @@ Sheets are read by their header text, not fixed cell positions, so new rows
 (body parts, positions, questions) and new columns (actions, modifiers) are
 picked up automatically as long as the layout stays the same:
 
-  Actions       A = body part, B = who (MF / M / F), C.. = one column per action.
-                A cell is how many copies of that part/action are in the deck:
-                blank means the card does not exist, 1 is one copy, 2 is two.
-                (An old "X" is read as one copy.) Rows whose column A starts with
-                "Short Time" / "Long Time" hold min / max seconds per action.
+  Actions       Two decks on one sheet. A title row "First Half Matrix" (then a
+                header row) and, below it, "Second Half Matrix" (then its own
+                header row). A = body part, B = who (MF / M / F), C.. = one
+                column per action. A cell is how many copies of that part/action
+                are in that half's deck: blank means the card does not exist,
+                1 is one copy, 2 is two. (An old "X" is read as one copy.)
+                A column whose name contains "with lube" is not a card.
+                Rows whose column A starts with "Short Time" / "Long Time" hold
+                min / max seconds per action (shared by both halves).
                 Rows whose column A is "Squares 1-10" / "Squares 26+" (tile
                 numbers, inclusive) are card modifiers: B = modifier text,
                 "X" under an action = the modifier can go with that action.
@@ -22,6 +26,7 @@ picked up automatically as long as the layout stays the same:
   Level Matrix  Same body parts x actions grid, each cell a level number. A row whose
                 name is spelled slightly differently from the Actions tab (swapped
                 letters, e.g. "Perinuem" / "Perineum") is still matched, with a warning.
+                A column whose name contains "with lube" is ignored. It is not a card.
   Questions     Column A, one question per row (row 1 is the header).
   Positions     A = position, header row = modifiers, column "Chance" = position
                 weight, row "Chance" = modifier weight. Cell weight = product.
@@ -30,8 +35,8 @@ picked up automatically as long as the layout stays the same:
                 tab, the stakes already in data/game-data.js are kept.
 
 Players, settings, the Drinking Mode cards ("drinks"), the "Until Orgasm" card
-list ("untilOrgasm") and the cards either player can draw ("sharedCards") are
-always kept from the existing data/game-data.js.
+list ("untilOrgasm"), the "with lube" add-on ("withLube") and the cards either
+player can draw ("sharedCards") are always kept from the existing data/game-data.js.
 """
 import difflib
 import json
@@ -109,6 +114,13 @@ DEFAULT_UNTIL_ORGASM = {
     ],
 }
 
+# Separate from the sheet. Massage and Stroke only, not on these parts.
+DEFAULT_WITH_LUBE = {
+    "chance": 0.5,
+    "actions": ["Massage", "Stroke"],
+    "excludedParts": ["Scalp", "Ear", "Neck (back)"],
+}
+
 DEFAULT_SHARED_CARDS = [
     {"action": "69", "part": "Together", "minSeconds": 30, "maxSeconds": 90, "move": 0, "copies": 3},
 ]
@@ -167,14 +179,107 @@ def load_existing():
 
 
 SQUARES = re.compile(r"^squares?\s+(\d+)\s*(?:(?:-|–|to)\s*(\d+)|(\+))\s*$", re.I)
+MATRIX_TITLE = re.compile(r"^(first|second)\s+half\s+matrix$", re.I)
+LUBE_ACTION = re.compile(r"\bwith\s+lube\b", re.I)
+
+
+def is_lube_action(name):
+    return bool(LUBE_ACTION.search(name or ""))
+
+
+def clean_part_label(label):
+    return re.sub(r"[\\\s]+$", "", label or "").strip()
+
+
+def matrix_blocks(ws):
+    """(title, header_row) for each half. An older sheet with no title uses row 1."""
+    titles = []
+    for r in range(1, ws.max_row + 1):
+        label = text(ws.cell(r, 1).value)
+        if MATRIX_TITLE.match(label):
+            titles.append((label, r))
+    if not titles:
+        return [("First Half Matrix", 1)]
+    blocks = []
+    for title, r in titles:
+        header = r + 1
+        while header <= ws.max_row and not text(ws.cell(header, 1).value) and not text(ws.cell(header, 3).value):
+            header += 1
+        blocks.append((title, header))
+    return blocks
+
+
+def read_grid(ws, header_row, warnings, where):
+    """Body-part rows under one matrix header. Lube columns are not cards."""
+    cols = {}
+    for c in range(3, ws.max_column + 1):
+        name = text(ws.cell(header_row, c).value)
+        if not name:
+            continue
+        if is_lube_action(name):
+            warnings.append(f"{where}: column '{name}' is not a card (lube is a separate add-on), ignored")
+            continue
+        cols[name] = c
+    parts = []
+    r = header_row + 1
+    while r <= ws.max_row:
+        label = text(ws.cell(r, 1).value)
+        if not label:
+            break
+        low = label.lower()
+        if MATRIX_TITLE.match(label) or low.startswith("short time") or low.startswith("long time") or low.startswith("square"):
+            break
+        who = text(ws.cell(r, 2).value).upper() or "MF"
+        if who not in ("MF", "M", "F"):
+            warnings.append(f"Actions!B{r}: unknown who '{who}' for {label}, treating as MF")
+            who = "MF"
+        copies = {}
+        for name, c in cols.items():
+            n = copy_count(ws.cell(r, c).value, f"Actions!{ws.cell(r, c).coordinate}", warnings)
+            if n is not None:
+                copies[name] = n
+        parts.append({"name": label, "who": who, "copies": copies})
+        r += 1
+    return cols, parts
+
+
+def canon_part(label, warnings, seen):
+    # The Level Matrix spells this "Perenium". Keep that spelling.
+    if label == "Perineum":
+        if "Perineum" not in seen:
+            warnings.append("Actions row 'Perineum' stored as 'Perenium' to match the Level Matrix spelling")
+            seen.add("Perineum")
+        return "Perenium"
+    return label
 
 
 def read_actions(wb, warnings):
     ws = wb["Actions"]
     lv = wb["Level Matrix"]
-    action_cols = header_cols(ws, 3)
-    level_cols = header_cols(lv, 2)
-    level_rows = {text(lv.cell(r, 1).value): r for r in range(2, lv.max_row + 1) if text(lv.cell(r, 1).value)}
+    blocks = matrix_blocks(ws)
+    if len(blocks) < 2:
+        warnings.append("Actions sheet has no 'Second Half Matrix' block; both halves use the first grid")
+    grids = []
+    for title, header in blocks:
+        cols, parts = read_grid(ws, header, warnings, title)
+        grids.append((title, cols, parts))
+    action_cols = grids[0][1]
+    for title, cols, _parts in grids[1:]:
+        for name, col in cols.items():
+            if name not in action_cols:
+                action_cols[name] = col
+                warnings.append(f"{title} has an action column '{name}' the first half does not")
+
+    level_rows = {}
+    for r in range(2, lv.max_row + 1):
+        raw = text(lv.cell(r, 1).value)
+        if not raw:
+            continue
+        cleaned = clean_part_label(raw)
+        if cleaned != raw:
+            warnings.append(f"Level Matrix row '{raw}' has trailing punctuation; matching it to '{cleaned}'")
+        level_rows[raw] = r
+        level_rows.setdefault(cleaned, r)
     by_lower = {k.lower(): k for k in level_rows}
 
     def level_row(label):
@@ -192,9 +297,88 @@ def read_actions(wb, warnings):
             return level_rows[name]
         return None
 
-    mins, maxs = {}, {}
+    level_cols = {}
+    for header, col in header_cols(lv, 2).items():
+        if header in action_cols:
+            level_cols[header] = col
+            continue
+        if is_lube_action(header):
+            warnings.append(f"Level Matrix column '{header}' ignored (lube is an add-on, not its own card)")
+            continue
+        level_cols[header] = col
+
+    renamed_parts = set()
+
+    def index_parts(parts):
+        order, by_name = [], {}
+        for part in parts:
+            name = canon_part(part["name"], warnings, renamed_parts)
+            part = {**part, "name": name}
+            if name not in by_name:
+                order.append(name)
+            by_name[name] = part
+        return order, by_name
+
+    first_order, first_by = index_parts(grids[0][2])
+    if len(grids) > 1:
+        second_order, second_by = index_parts(grids[1][2])
+    else:
+        second_order, second_by = first_order, first_by
+    order = first_order + [name for name in second_order if name not in first_by]
+    for name in first_order:
+        if name not in second_by:
+            warnings.append(f"Second Half Matrix has no row for '{name}'; those cards drop out past halfway")
+    for name in second_order:
+        if name not in first_by:
+            warnings.append(f"Second Half Matrix row '{name}' is not in the first half")
+
     body_parts = []
-    modifiers = []
+    for name in order:
+        first = first_by.get(name)
+        second = second_by.get(name)
+        if first and second and first["who"] != second["who"]:
+            warnings.append(
+                f"Second Half Matrix row '{name}' is {second['who']} and the first half is {first['who']}; using the first"
+            )
+        who = (first or second)["who"]
+        names = []
+        for src in (first, second):
+            if not src:
+                continue
+            for act in src["copies"]:
+                if act not in names:
+                    names.append(act)
+        ordered = [act for act in action_cols if act in names] + [act for act in names if act not in action_cols]
+        cells = {}
+        diffs = []
+        for act in ordered:
+            if is_lube_action(act):
+                warnings.append(f"'{act} {name}' ignored (lube is an add-on, not a card)")
+                continue
+            c1 = first["copies"].get(act) if first else None
+            c2 = second["copies"].get(act) if second else None
+            if c1 is None and c2 is None:
+                continue
+            if (c1 or 0) != (c2 or 0):
+                diffs.append(f"{act} {c1 or 0}->{c2 or 0}")
+            level = None
+            row = level_row(name)
+            if row is not None and act in level_cols:
+                level = num(lv.cell(row, level_cols[act]).value)
+            if level is None and ((c1 or 0) or (c2 or 0)):
+                level = 1
+                warnings.append(f"No level for '{act} {name}' in Level Matrix, defaulting to 1")
+            cells[act] = {
+                "level": clean_num(level if level is not None else 1),
+                "copies": c1 or 0,
+                "secondHalfCopies": c2 or 0,
+            }
+        if diffs:
+            warnings.append(f"Second Half Matrix row '{name}' differs: " + ", ".join(diffs))
+        if cells:
+            body_parts.append({"name": name, "who": who, "actions": cells})
+
+    mins, maxs, modifiers = {}, {}, []
     for r in range(2, ws.max_row + 1):
         label = text(ws.cell(r, 1).value)
         if not label:
@@ -202,8 +386,8 @@ def read_actions(wb, warnings):
         low = label.lower()
         if low.startswith("short time") or low.startswith("long time"):
             target = mins if low.startswith("short") else maxs
-            for name, c in action_cols.items():
-                target[name] = num(ws.cell(r, c).value)
+            for act, c in action_cols.items():
+                target[act] = num(ws.cell(r, c).value)
             continue
         squares = SQUARES.match(label)
         if squares:
@@ -215,49 +399,25 @@ def read_actions(wb, warnings):
             hi = None if squares.group(3) else int(squares.group(2))
             if hi is not None and hi < lo:
                 lo, hi = hi, lo
-            allowed = [name for name, c in action_cols.items() if text(ws.cell(r, c).value).upper() == "X"]
+            allowed = [act for act, c in action_cols.items() if text(ws.cell(r, c).value).upper() == "X"]
             if not allowed:
                 warnings.append(f"Actions!{label}: modifier '{mod}' has no X under any action, so it never applies")
             modifiers.append({"text": mod, "minTile": lo, "maxTile": hi, "actions": allowed})
             continue
         if low.startswith("square"):
             warnings.append(f"Actions!A{r}: couldn't read the tile range in '{label}' (use e.g. 'Squares 10-20' or 'Squares 30+'), skipped")
-            continue
-        # The Level Matrix spells this "Perenium". Keep that spelling.
-        if label == "Perineum":
-            label = "Perenium"
-        who = text(ws.cell(r, 2).value).upper() or "MF"
-        if who not in ("MF", "M", "F"):
-            warnings.append(f"Actions!B{r}: unknown who '{who}' for {label}, treating as MF")
-            who = "MF"
-        cells = {}
-        for name, c in action_cols.items():
-            where = f"Actions!{ws.cell(r, c).coordinate}"
-            copies = copy_count(ws.cell(r, c).value, where, warnings)
-            if copies is None:
-                continue
-            level = None
-            row = level_row(label)
-            if row is not None and name in level_cols:
-                level = num(lv.cell(row, level_cols[name]).value)
-            if level is None:
-                level = 1
-                warnings.append(f"No level for '{name} {label}' in Level Matrix, defaulting to 1")
-            cells[name] = {"level": clean_num(level), "copies": copies}
-        if cells:
-            body_parts.append({"name": label, "who": who, "actions": cells})
 
     actions = []
-    for name in action_cols:
-        lo, hi = mins.get(name), maxs.get(name)
+    for act in action_cols:
+        lo, hi = mins.get(act), maxs.get(act)
         if lo is None or hi is None:
-            warnings.append(f"Missing time range for action '{name}', defaulting to 30-60s")
+            warnings.append(f"Missing time range for action '{act}', defaulting to 30-60s")
             lo, hi = lo or 30, hi or 60
         if lo > hi:
             lo, hi = hi, lo
-        actions.append({"name": name, "minSeconds": clean_num(lo), "maxSeconds": clean_num(hi)})
+        actions.append({"name": act, "minSeconds": clean_num(lo), "maxSeconds": clean_num(hi)})
 
-    ranges = sorted({(m["minTile"], m["maxTile"]) for m in modifiers}, key=lambda r: r[0])
+    ranges = sorted({(m["minTile"], m["maxTile"]) for m in modifiers}, key=lambda pair: pair[0])
     for (lo1, hi1), (lo2, hi2) in zip(ranges, ranges[1:]):
         if hi1 is None or hi1 >= lo2:
             warnings.append(f"Actions: add-on rows for tiles {lo1}-{hi1 or '+'} and {lo2}-{hi2 or '+'} overlap")
@@ -334,6 +494,7 @@ def main():
         "questions": read_column_a(wb["Questions"]),
         "drinks": existing.get("drinks", DEFAULT_DRINKS),
         "untilOrgasm": until_orgasm,
+        "withLube": existing.get("withLube", DEFAULT_WITH_LUBE),
         "sharedCards": existing.get("sharedCards", DEFAULT_SHARED_CARDS),
         "sex": read_positions(wb, warnings),
         "stakes": stakes,

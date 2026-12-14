@@ -62,6 +62,7 @@ for (const drinking of [false, true]) {
   assert(h.includes("A player with none left"));
   assert(h.includes("Your move stays locked to the first card you drew that turn"));
   assert(h.includes("50%") && h.includes("Until Orgasm"));
+  assert(h.includes("with lube") && h.includes("scalp, ears, and the back of the neck"));
   assert(h.includes("Either of you can draw") && h.includes("you do it together"));
   assert(h.includes("in the deck more than once") && h.includes("<b>3</b> times"), "69 is in the deck 3 times");
   assert.strictEqual(h.includes("Drinking cards"), drinking);
@@ -317,6 +318,90 @@ assert(Math.abs(uo.both / uo.until - uo.modded / uo.listed) < 0.05, "Until Orgas
 assert.strictEqual(L.rollUntilOrgasm({ ...D, untilOrgasm: { chance: 1, cards: [{ part: "Clit", action: "Lick" }] } }, { part: "Clit", action: "Lick" }), true);
 assert.strictEqual(L.rollUntilOrgasm({ ...D, untilOrgasm: { chance: 1, cards: [{ part: "Clit", action: "Lick" }] } }, { part: "Clit", action: "Kiss" }), false);
 assert.strictEqual(L.rollUntilOrgasm({ ...D, untilOrgasm: { chance: 0, cards: D.untilOrgasm.cards } }, { part: "Clit", action: "Lick" }), false);
+
+// "with lube" is its own roll on Massage and Stroke, not a card, and it stacks.
+for (const a of D.actions) assert(!/with lube/i.test(a.name), a.name);
+for (const bp of D.bodyParts) {
+  for (const name of Object.keys(bp.actions)) assert(!/with lube/i.test(name), bp.name + " " + name);
+}
+assert.strictEqual(D.withLube.chance, 0.5);
+assert.deepStrictEqual(D.withLube.actions, ["Massage", "Stroke"]);
+assert.deepStrictEqual(D.withLube.excludedParts, ["Scalp", "Ear", "Neck (back)"]);
+L.setRandom(() => 0);
+assert.strictEqual(L.rollWithLube(D, { action: "Massage", part: "Clit" }), true);
+assert.strictEqual(L.rollWithLube(D, { action: "Stroke", part: "Penis Shaft" }), true);
+assert.strictEqual(L.rollWithLube(D, { action: "Massage", part: "Scalp" }), false);
+assert.strictEqual(L.rollWithLube(D, { action: "Massage", part: "Ear" }), false);
+assert.strictEqual(L.rollWithLube(D, { action: "Stroke", part: "Neck (back)" }), false);
+assert.strictEqual(L.rollWithLube(D, { action: "Kiss", part: "Clit" }), false);
+assert.strictEqual(L.rollWithLube(D, { action: "Massage", part: "Clit", shared: true }), false);
+L.setRandom(() => 0.5);
+assert.strictEqual(L.rollWithLube(D, { action: "Massage", part: "Clit" }), false);
+L.setRandom(Math.random);
+{
+  let eligible = 0, lubed = 0;
+  const excluded = new Set(D.withLube.excludedParts);
+  const acts = new Set(D.withLube.actions);
+  for (let i = 0; i < 12000; i++) {
+    const c = L.drawCard(D, i % 2 ? M : F, []);
+    if (c.type !== "action" || c.shared) { assert.strictEqual(c.withLube, undefined); continue; }
+    if (!acts.has(c.action) || excluded.has(c.part)) {
+      assert.strictEqual(c.withLube, undefined, `${c.action} ${c.part}`);
+      continue;
+    }
+    eligible++;
+    if (c.withLube) lubed++;
+  }
+  assert(eligible > 100 && Math.abs(lubed / eligible - 0.5) < 0.05, `with lube rate ${lubed}/${eligible}`);
+}
+{
+  const stacked = {
+    ...D,
+    questions: [],
+    drinks: [],
+    sharedCards: [],
+    bodyParts: [{ name: "Clit", who: "F", actions: { Lick: { level: 6, copies: 1, secondHalfCopies: 1 } } }],
+    settings: { ...D.settings, questionChance: 0, cardModifierChance: 1 },
+    untilOrgasm: { chance: 1, cards: [{ part: "Clit", action: "Lick" }] },
+    withLube: { chance: 1, actions: ["Lick"], excludedParts: [] },
+    cardModifiers: [{ text: "Do this while making eye contact", minTile: 1, maxTile: null, actions: ["Lick"] }],
+  };
+  const c = L.drawCard(stacked, M, [], { tile: 5, tiles: 30 });
+  assert.strictEqual(c.action, "Lick");
+  assert.strictEqual(c.withLube, true);
+  assert.strictEqual(c.untilOrgasm, true);
+  assert.strictEqual(c.seconds, null);
+  assert.strictEqual(c.modifier, "Do this while making eye contact");
+}
+
+// Second Half Matrix: past halfway (tiles/2) that player's draw uses secondHalfCopies.
+// The halfway tile itself, and a tile with no board length, stay on the first matrix.
+{
+  const cell = (pool, part, action) => pool.find((c) => c.part === part && c.action === action);
+  const first = L.foreplayCells(D, "F", { tile: 15, tiles: 30 });
+  const second = L.foreplayCells(D, "F", { tile: 16, tiles: 30 });
+  assert(cell(first, "Ear", "Tickle"), "Ear Tickle is in the first half");
+  assert.strictEqual(cell(second, "Ear", "Tickle"), undefined, "Ear Tickle drops out past halfway");
+  assert(cell(L.foreplayCells(D, "F", { tile: 15, tiles: 30 }), "Ear", "Tickle"));
+  assert(cell(L.foreplayCells(D, "F", { tile: 15, tiles: 31 }), "Ear", "Tickle"), "15 of 31 is not past 15.5");
+  assert.strictEqual(cell(L.foreplayCells(D, "F", { tile: 16, tiles: 31 }), "Ear", "Tickle"), undefined);
+  assert.strictEqual(cell(first, "Mouth", "Kiss").copies, 2);
+  assert.strictEqual(cell(second, "Mouth", "Kiss").copies, 3);
+  assert.strictEqual(cell(L.foreplayCells(D, "F"), "Ear", "Tickle").copies, 1, "no tile uses the first matrix");
+  assert(cell(L.foreplayCells(D, "F", { tile: 28 }), "Ear", "Tickle"), "a tile without the board length stays on the first matrix");
+  const earlyM = L.foreplayCells(D, "M", { tile: 10, tiles: 30 });
+  const lateM = L.foreplayCells(D, "M", { tile: 20, tiles: 30 });
+  assert.strictEqual(cell(earlyM, "Penis Shaft", "Stroke").copies, 2);
+  assert.strictEqual(cell(lateM, "Penis Shaft", "Stroke").copies, 3);
+  assert.strictEqual(second.find((c) => c.action === "69").copies, 3, "69 keeps its weight past halfway");
+  const seenSecond = new Set();
+  for (let i = 0; i < 4000; i++) {
+    const c = L.drawCard(D, F, [], { tile: 20, tiles: 30 });
+    if (c.type === "action" && !c.shared) seenSecond.add(c.action + "|" + c.part);
+  }
+  assert(!seenSecond.has("Tickle|Ear"), "Becca past halfway does not draw Ear Tickle");
+  assert(seenSecond.has("Stroke|Penis Shaft"), "her late draw still hits Spencer's cards");
+}
 
 const qRate = tally.question / 20000;
 assert(qRate > 0.08 && qRate < 0.12, `question rate ${qRate}`);

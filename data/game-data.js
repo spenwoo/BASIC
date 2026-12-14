@@ -81,11 +81,6 @@ window.GAME_DATA = {
       "maxSeconds": 90
     },
     {
-      "name": "Massage With Lube",
-      "minSeconds": 30,
-      "maxSeconds": 90
-    },
-    {
       "name": "Tickle",
       "minSeconds": 10,
       "maxSeconds": 40
@@ -97,11 +92,6 @@ window.GAME_DATA = {
     },
     {
       "name": "Stroke",
-      "minSeconds": 30,
-      "maxSeconds": 60
-    },
-    {
-      "name": "Stroke With Lube",
       "minSeconds": 30,
       "maxSeconds": 60
     },
@@ -163,19 +153,23 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Rub": {
           "level": 1,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Stroke": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -185,27 +179,33 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Bite": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -215,23 +215,28 @@ window.GAME_DATA = {
       "actions": {
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         }
       }
     },
@@ -241,27 +246,33 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         }
       }
     },
@@ -269,25 +280,20 @@ window.GAME_DATA = {
       "name": "Mouth",
       "who": "MF",
       "actions": {
-        "Tickle": {
-          "level": 2,
-          "copies": 1
-        },
-        "Rub": {
-          "level": 2,
-          "copies": 1
-        },
         "Finger": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -297,51 +303,58 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 2,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Suck": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Bite": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Slap": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Give Hickey": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -351,51 +364,58 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 2,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Suck": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Bite": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Slap": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Give Hickey": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -405,51 +425,58 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 2,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Tickle": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Suck": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Bite": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Give Hickey": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -459,51 +486,58 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 2,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Tickle": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Suck": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Bite": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Give Hickey": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -513,43 +547,48 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Slap": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Raspberry": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Give Hickey": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         }
       }
     },
@@ -559,31 +598,38 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
+        },
+        "Stroke": {
+          "level": 1,
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Give Hickey": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         }
       }
     },
@@ -593,43 +639,53 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Bite": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Slap": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Raspberry": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Give Hickey": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         }
       }
     },
@@ -639,43 +695,53 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Bite": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Slap": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Raspberry": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Give Hickey": {
           "level": 2,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         }
       }
     },
@@ -685,39 +751,43 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 2,
-          "copies": 1
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Suck": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Give Hickey": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -727,39 +797,43 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 1,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 2,
-          "copies": 1
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Suck": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 0
         },
         "Give Hickey": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -769,47 +843,53 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 2,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Slap": {
           "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Pinch": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Give Hickey": {
           "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         }
       }
     },
@@ -819,47 +899,53 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 2,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 2,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Slap": {
           "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Pinch": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Raspberry": {
           "level": 4,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Give Hickey": {
           "level": 4,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 2
         }
       }
     },
@@ -869,43 +955,48 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 1
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Stroke": {
-          "level": 3,
-          "copies": 1
+          "level": 1,
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Finger": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 3,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Suck": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         }
       }
     },
@@ -915,55 +1006,63 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 1
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 3,
-          "copies": 1
+          "level": 1,
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Finger": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 3,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Suck": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 2
         },
         "Lick": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Bite": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 2
         },
         "Give Hickey": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -973,39 +1072,38 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 1
-        },
-        "Stroke": {
-          "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Finger": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Kiss": {
           "level": 3,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 2
         }
       }
     },
@@ -1015,39 +1113,38 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 2
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 3,
-          "copies": 1
-        },
-        "Stroke With Lube": {
-          "level": 3,
-          "copies": 1
+          "level": 1,
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 1,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         }
       }
     },
@@ -1057,35 +1154,38 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 1
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Finger": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Lick": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -1095,55 +1195,58 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 3,
-          "copies": 1
-        },
-        "Stroke With Lube": {
-          "level": 6,
-          "copies": 1
+          "level": 1,
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 3,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Suck": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Bite": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Give Hickey": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -1153,55 +1256,58 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Stroke": {
-          "level": 3,
-          "copies": 2
-        },
-        "Stroke With Lube": {
-          "level": 6,
-          "copies": 2
+          "level": 1,
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Kiss": {
           "level": 3,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Suck": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Bite": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 2
         },
         "Give Hickey": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         }
       }
     },
@@ -1211,51 +1317,53 @@ window.GAME_DATA = {
       "actions": {
         "Massage": {
           "level": 3,
-          "copies": 2
-        },
-        "Massage With Lube": {
-          "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Tickle": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Rub": {
           "level": 3,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Stroke": {
-          "level": 3,
-          "copies": 1
-        },
-        "Stroke With Lube": {
-          "level": 6,
-          "copies": 1
+          "level": 1,
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Kiss": {
           "level": 3,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Suck": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Lick": {
           "level": 6,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         },
         "Bite": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Pinch": {
           "level": 6,
-          "copies": 1
+          "copies": 1,
+          "secondHalfCopies": 1
         },
         "Use Vibrator": {
           "level": 9,
-          "copies": 2
+          "copies": 2,
+          "secondHalfCopies": 3
         }
       }
     }
@@ -1267,11 +1375,9 @@ window.GAME_DATA = {
       "maxTile": 10,
       "actions": [
         "Massage",
-        "Massage With Lube",
         "Tickle",
         "Rub",
         "Stroke",
-        "Stroke With Lube",
         "Finger",
         "Slap",
         "Pinch",
@@ -1284,11 +1390,9 @@ window.GAME_DATA = {
       "maxTile": 10,
       "actions": [
         "Massage",
-        "Massage With Lube",
         "Tickle",
         "Rub",
         "Stroke",
-        "Stroke With Lube",
         "Finger",
         "Slap",
         "Pinch",
@@ -1301,11 +1405,9 @@ window.GAME_DATA = {
       "maxTile": 25,
       "actions": [
         "Massage",
-        "Massage With Lube",
         "Tickle",
         "Rub",
         "Stroke",
-        "Stroke With Lube",
         "Finger",
         "Kiss",
         "Suck",
@@ -1323,11 +1425,9 @@ window.GAME_DATA = {
       "maxTile": 25,
       "actions": [
         "Massage",
-        "Massage With Lube",
         "Tickle",
         "Rub",
         "Stroke",
-        "Stroke With Lube",
         "Finger",
         "Slap",
         "Pinch",
@@ -1340,11 +1440,9 @@ window.GAME_DATA = {
       "maxTile": null,
       "actions": [
         "Massage",
-        "Massage With Lube",
         "Tickle",
         "Rub",
         "Stroke",
-        "Stroke With Lube",
         "Kiss",
         "Slap",
         "Pinch",
@@ -1358,11 +1456,9 @@ window.GAME_DATA = {
       "maxTile": null,
       "actions": [
         "Massage",
-        "Massage With Lube",
         "Tickle",
         "Rub",
         "Stroke",
-        "Stroke With Lube",
         "Kiss",
         "Suck",
         "Lick",
@@ -1382,7 +1478,7 @@ window.GAME_DATA = {
     "What is a small tweak you would make to improve current sex life?",
     "Which outfit of your partners turns you on the most?",
     "Whats your favorite sexual memory that you have with your partner?",
-    "What is your least favorite sex position?",
+    "What is currently your least favorite sex position?",
     "What is an attainable sexual fantasy that you have?",
     "Do you have anywhere on your body that you think is more sensitive than the average person?",
     "When do you typically feel the horniest in a random day or week?",
@@ -1390,8 +1486,7 @@ window.GAME_DATA = {
     "Are there any toys or objects that you have never tried that you would like to?",
     "When do you typically feel the most attractive?",
     "What is a small thing your partner does that really does it for you?",
-    "What is something your partner does that doesn’t really do it for you?",
-    "How would you describe your current sex life right now?"
+    "What is something your partner does that doesn’t really do it for you?"
   ],
   "drinks": [
     "Take one drink",
@@ -1430,6 +1525,18 @@ window.GAME_DATA = {
       }
     ]
   },
+  "withLube": {
+    "chance": 0.5,
+    "actions": [
+      "Massage",
+      "Stroke"
+    ],
+    "excludedParts": [
+      "Scalp",
+      "Ear",
+      "Neck (back)"
+    ]
+  },
   "sharedCards": [
     {
       "action": "69",
@@ -1444,35 +1551,35 @@ window.GAME_DATA = {
     "positions": [
       {
         "name": "Missionary",
-        "weight": 0.15
+        "weight": 0.16
       },
       {
         "name": "Oral Only",
-        "weight": 0.05
+        "weight": 0.03
       },
       {
         "name": "Cowgirl",
-        "weight": 0.14
+        "weight": 0.15
       },
       {
         "name": "Reverse Cowgirl",
-        "weight": 0.12
+        "weight": 0.125
       },
       {
         "name": "Doggy",
-        "weight": 0.13
+        "weight": 0.135
       },
       {
         "name": "Sideways",
-        "weight": 0.11
+        "weight": 0.13
       },
       {
         "name": "Standing Up",
-        "weight": 0.05
+        "weight": 0.03
       },
       {
         "name": "Anal",
-        "weight": 0.01
+        "weight": 0.005
       },
       {
         "name": "Handjobs Only",
@@ -1480,15 +1587,15 @@ window.GAME_DATA = {
       },
       {
         "name": "In the Shower",
-        "weight": 0.03
+        "weight": 0.015
       },
       {
         "name": "On the Couch (any position)",
-        "weight": 0.03
+        "weight": 0.035
       },
       {
         "name": "Try a brand new position",
-        "weight": 0.05
+        "weight": 0.055
       },
       {
         "name": "Prone",
@@ -1498,31 +1605,31 @@ window.GAME_DATA = {
     "modifiers": [
       {
         "name": "Regular",
-        "weight": 0.46
+        "weight": 0.55
       },
       {
         "name": "Rough",
-        "weight": 0.04
+        "weight": 0.015
       },
       {
         "name": "Extra Slow",
-        "weight": 0.09
+        "weight": 0.08
       },
       {
         "name": "Handcuffs On",
-        "weight": 0.09
+        "weight": 0.07
       },
       {
         "name": "Blindfold On",
-        "weight": 0.09
+        "weight": 0.07
       },
       {
         "name": "Handcuffs + Blindfolds on",
-        "weight": 0.1
+        "weight": 0.11
       },
       {
         "name": "Music On",
-        "weight": 0.07
+        "weight": 0.05
       },
       {
         "name": "Using a vibrator",
@@ -1530,7 +1637,7 @@ window.GAME_DATA = {
       },
       {
         "name": "Being Filmed",
-        "weight": 0.01
+        "weight": 0.005
       }
     ]
   },

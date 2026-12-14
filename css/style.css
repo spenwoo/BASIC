@@ -66,6 +66,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .logo .red { color: #ff6b98; text-shadow: 0 0 8px var(--red), 0 0 28px var(--red); }
 .logo > span { display: block; }
 .logo .logo-top { color: #fff; font-size: 0.4em; letter-spacing: 0.08em; text-shadow: 0 0 10px var(--violet), 0 0 24px var(--violet); margin-bottom: 8px; }
+/* The extra title line has to stay on screen with the sound control. */
+@media (max-height: 760px) {
+  .menu { gap: 12px; padding: 12px 20px; }
+  .logo { font-size: clamp(1.85rem, 9vw, 2.8rem); }
+  .panel { padding: 12px; }
+  .logo .logo-top { margin-bottom: 4px; }
+}
 .tagline { margin: -6px 0 0; text-align: center; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8rem; white-space: pre; }
 
 .menu-buttons { display: flex; flex-direction: column; gap: 12px; }

@@ -66,6 +66,7 @@
         stakeCount: D.stakes.length, positionCount: D.sex.positions.length, finaleModifierCount: D.sex.modifiers.length,
         drinkCount: (D.drinks || []).length,
         untilOrgasmPct: pct((D.untilOrgasm && D.untilOrgasm.chance) ?? 0.5),
+        withLubePct: pct((D.withLube && D.withLube.chance) ?? 0.5),
         sixtyNineCopies: sixtyNine ? L.copiesOf(sixtyNine) : 1,
         tooSoonWinner: (D.players.find((p) => p.id === s.cameTooSoonWinner) || b).name,
       },
