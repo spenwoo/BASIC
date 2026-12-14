@@ -888,9 +888,10 @@
 
   function finaleHTML(s, spinning) {
     const mod = s.modifier === "No Modifiers" ? "No modifiers" : s.modifier;
+    const motion = spinning ? "" : " land";
     return `<p class="muted">Tonight's finale</p>
-      <p class="finale-pos ${spinning ? "spin" : "land"}">${esc(s.position)}</p>
-      <p class="finale-mod ${spinning ? "spin" : "land"}">${esc(mod)}</p>
+      <p class="finale-pos${motion}">${esc(s.position)}</p>
+      <p class="finale-mod${motion}">${esc(mod)}</p>
       ${s.chance != null ? `<p class="muted small">${(s.chance * 100).toFixed(s.chance < 0.01 ? 2 : 1)}% chance</p>` : ""}`;
   }
 

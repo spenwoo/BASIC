@@ -390,7 +390,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .finale:empty { display: none; }
 .finale-pos { margin: 4px 0 0; font-size: 2.2rem; font-weight: 900; color: #ff8fb0; text-shadow: 0 0 14px var(--red); }
 .finale-mod { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--cyan); text-shadow: 0 0 12px var(--blue); }
-.finale .spin { opacity: 0.55; filter: blur(0.6px); }
 .finale .land { animation: pop 0.4s cubic-bezier(.2,.9,.3,1.5); }
 
 /* Catalog pose page. Fixed so it covers the finale modal underneath. */
