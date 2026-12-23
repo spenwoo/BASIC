@@ -46,6 +46,9 @@ choose "Deploy from a branch", pick `main` and `/ (root)`. Notes:
 - Even from a private repo, the published site itself is **publicly reachable** by anyone with the URL
   (only GitHub Enterprise Cloud can restrict Pages to signed-in members). The page asks search engines
   not to index it (`noindex`), but treat the URL as unlisted, not secret.
+- The password screen is a casual front door only. Because GitHub Pages serves static files, its passcode
+  can be found or bypassed by someone inspecting the site; it does not protect the game data or provide
+  account-level access control.
 
 ## How a game works
 
