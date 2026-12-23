@@ -48,7 +48,7 @@
   /* ---------- navigation ---------- */
 
   function show(name) {
-    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + name));
+    document.querySelectorAll(".screen:not(#login-screen)").forEach((s) => s.classList.toggle("active", s.id === "screen-" + name));
     if (name === "menu") renderMenu();
   }
   document.addEventListener("click", (e) => {
